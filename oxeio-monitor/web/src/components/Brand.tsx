@@ -1,8 +1,8 @@
-/** লোগোর অনুকরণে — সাদা লেখা, লাল X */
+/** Vociem pilot wordmark — accent on the V, same style as the original logo */
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`font-semibold tracking-tight ${className}`}>
-      o<span className="text-brand">X</span>eio
+      <span className="text-brand">V</span>ociem
     </span>
   );
 }
@@ -12,7 +12,7 @@ export function BrandMark({ className = '' }: { className?: string }) {
     <span
       className={`grid size-7 flex-none place-items-center rounded-md bg-white text-[11px] font-bold tracking-tight text-black ${className}`}
     >
-      o<span className="text-brand">X</span>
+      <span className="text-brand">V</span>
     </span>
   );
 }
