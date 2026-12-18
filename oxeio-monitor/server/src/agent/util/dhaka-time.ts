@@ -5,7 +5,34 @@
  *    জন্য, কিন্তু অন্য টাইমজোনে যেতে হলে এখানে একটা আসল tz লাইব্রেরি
  *    (যেমন Temporal বা luxon) বসাতে হবে — DST থাকলে এই সরল হিসাব ভাঙবে।
  */
-export const DHAKA_OFFSET_MIN = 360;
+/**
+ * Work timezone is configurable per deploy (fixed offset, no DST — the same
+ * constraint as above). Defaults keep the original Asia/Dhaka behaviour, so
+ * tests and existing installs are unchanged.
+ *   WORK_TZ            IANA name used in SQL and cron (e.g. America/Sao_Paulo)
+ *   WORK_TZ_OFFSET_MIN offset from UTC in minutes   (e.g. -180)
+ *   WORK_TZ_LABEL      short label shown in digests  (e.g. Brasília)
+ */
+function offsetFromEnv(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === '') return 360;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < -720 || value > 840) {
+    throw new Error(`WORK_TZ_OFFSET_MIN must be an integer between -720 and 840, got "${raw}"`);
+  }
+  return value;
+}
+
+export const DHAKA_OFFSET_MIN = offsetFromEnv(process.env.WORK_TZ_OFFSET_MIN);
+export const WORK_TZ = process.env.WORK_TZ?.trim() || 'Asia/Dhaka';
+export const WORK_TZ_LABEL = process.env.WORK_TZ_LABEL?.trim() || 'Dhaka';
+
+/** `+06:00` / `-03:00` — for building ISO strings at local midnight. */
+export const WORK_TZ_ISO_OFFSET = (() => {
+  const abs = Math.abs(DHAKA_OFFSET_MIN);
+  const hh = String(Math.floor(abs / 60)).padStart(2, '0');
+  const mm = String(abs % 60).padStart(2, '0');
+  return `${DHAKA_OFFSET_MIN < 0 ? '-' : '+'}${hh}:${mm}`;
+})();
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const OFFSET_MS = DHAKA_OFFSET_MIN * 60 * 1000;

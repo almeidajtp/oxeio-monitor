@@ -52,9 +52,9 @@ export function LoginPage() {
       if (result.usedRecoveryCode) {
         const left = result.recoveryCodesLeft ?? 0;
         window.alert(
-          `That recovery code is now used up — ${left} left.` +
+          `Esse código de recuperação já foi usado — ${left === 1 ? 'resta 1' : `restam ${left}`}.` +
             (left <= 2
-              ? ' Go to the Security page and generate new ones.'
+              ? ' Acesse a página Segurança e gere novos códigos.'
               : ''),
         );
       }
@@ -66,7 +66,7 @@ export function LoginPage() {
        *    নিচের নেটওয়ার্ক-ব্যর্থতার বাক্যটা আমাদের নিজেদের, তাই ইংরেজি।
        */
       setError(
-        err instanceof ApiError ? err.message : "Can't reach the server",
+        err instanceof ApiError ? err.message : 'Não foi possível conectar ao servidor',
       );
       setBusy(false);
       // ⚠️ ভুল কোডে ধাপ ১-এ ফেরানো হয় না — ফেরালে ব্যবহারকারীকে আবার
@@ -87,7 +87,7 @@ export function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center justify-center gap-2.5 rounded-lg bg-chrome px-4 py-3 text-white">
           <Wordmark className="text-lg" />
-          <span className="text-xs text-white/55">Workforce Monitor</span>
+          <span className="text-xs text-white/55">Monitor de Equipe</span>
         </div>
 
         <form
@@ -97,18 +97,18 @@ export function LoginPage() {
           {step === 'password' ? (
             <>
               <div>
-                <h1 className="text-lg font-semibold">Sign in</h1>
+                <h1 className="text-lg font-semibold">Entrar</h1>
                 <p className="mt-1 text-sm text-ink-3">
-                  Owner and Manager — staff sign in here too, to see their own
-                  hours.
+                  Administrador e Gestor — a equipe também entra aqui para ver as
+                  próprias horas.
                 </p>
               </div>
 
               {/* I09 — "হঠাৎ লগইন পর্দা কেন?" প্রশ্নটার উত্তর */}
               {timedOut && !error && (
                 <p className="rounded-md border border-line bg-paper px-3 py-2 text-sm text-ink-2">
-                  Your session closed after a long stretch of no activity.
-                  Please sign in again.
+                  Sua sessão foi encerrada após um longo período sem atividade.
+                  Entre novamente.
                 </p>
               )}
 
@@ -116,7 +116,7 @@ export function LoginPage() {
 
               <Field
                 id="email"
-                label="Email"
+                label="E-mail"
                 type="email"
                 autoComplete="username"
                 required
@@ -128,7 +128,7 @@ export function LoginPage() {
 
               <Field
                 id="password"
-                label="Password"
+                label="Senha"
                 type="password"
                 autoComplete="current-password"
                 required
@@ -136,20 +136,20 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
               />
 
-              <SubmitButton busy={busy}>Sign in</SubmitButton>
+              <SubmitButton busy={busy}>Entrar</SubmitButton>
 
               <p className="text-center text-xs text-ink-3">
-                Forgot your password? Ask the Owner — they can reset it for you.
+                Esqueceu a senha? Peça ao Administrador para redefini-la.
               </p>
             </>
           ) : (
             <>
               <div>
-                <h1 className="text-lg font-semibold">Two-step verification</h1>
+                <h1 className="text-lg font-semibold">Verificação em duas etapas</h1>
                 <p className="mt-1 text-sm text-ink-3">
                   {email} — {useRecovery
-                    ? 'Enter one of the recovery codes you wrote down.'
-                    : 'Enter the 6-digit code from your authenticator app.'}
+                    ? 'Digite um dos códigos de recuperação que você anotou.'
+                    : 'Digite o código de 6 dígitos do seu app autenticador.'}
                 </p>
               </div>
 
@@ -158,7 +158,7 @@ export function LoginPage() {
               {useRecovery ? (
                 <Field
                   id="recovery"
-                  label="Recovery code"
+                  label="Código de recuperação"
                   type="text"
                   autoComplete="one-time-code"
                   required
@@ -166,12 +166,12 @@ export function LoginPage() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="ABCDE-FGHJK"
-                  hint="Each code works only once."
+                  hint="Cada código funciona apenas uma vez."
                 />
               ) : (
                 <Field
                   id="totp"
-                  label="Verification code"
+                  label="Código de verificação"
                   /*
                    * ⚠️ `type="text"` + `inputMode="numeric"` — `type="number"`
                    *    দিলে শুরুর শূন্য মুছে যেত (`012345` → `12345`) আর
@@ -192,11 +192,11 @@ export function LoginPage() {
                    *    ভুল ঘরে টাইপ করছে।
                    */
                   placeholder="123456"
-                  hint="Each code works only once — an old one won't do."
+                  hint="Cada código funciona apenas uma vez — um código antigo não serve."
                 />
               )}
 
-              <SubmitButton busy={busy}>Verify</SubmitButton>
+              <SubmitButton busy={busy}>Verificar</SubmitButton>
 
               <div className="flex flex-wrap justify-between gap-2 text-center text-xs">
                 <button
@@ -209,15 +209,15 @@ export function LoginPage() {
                   className="text-ink-2 underline underline-offset-2 hover:text-ink"
                 >
                   {useRecovery
-                    ? 'Use the app code instead'
-                    : "Phone not with me — use a recovery code"}
+                    ? 'Usar o código do app'
+                    : "Estou sem o celular — usar um código de recuperação"}
                 </button>
                 <button
                   type="button"
                   onClick={backToPassword}
                   className="text-ink-3 underline underline-offset-2 hover:text-ink"
                 >
-                  Back
+                  Voltar
                 </button>
               </div>
             </>

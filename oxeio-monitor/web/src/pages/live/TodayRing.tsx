@@ -33,7 +33,7 @@ export function TodayRing({
       value={workedSec}
       max={targetSec}
       size={size}
-      ariaLabel="Today's target"
+      ariaLabel="Meta de hoje"
     />
   );
 }
@@ -74,10 +74,10 @@ export function targetText(targetSec: number): string {
 export function DayOffTag() {
   return (
     <span
-      title="Weekly off or holiday — nothing is expected today"
+      title="Folga semanal ou feriado — nada é esperado hoje"
       className="flex-none rounded-full border border-line bg-paper px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-ink-3"
     >
-      Day off
+      Folga
     </span>
   );
 }

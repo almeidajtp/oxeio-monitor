@@ -107,8 +107,8 @@ export function parseSearchQuery(raw: string, today: string): ParsedQuery {
 function parseDateToken(token: string, today: string): string | null {
   // ⚠️ `toLowerCase()` — কেউ বাক্যের শুরুতে "Today" লিখলেও যেন চেনা যায়
   const word = token.toLowerCase();
-  if (word === 'today' || token === 'আজ' || token === 'আজকে') return today;
-  if (word === 'yesterday' || token === 'গতকাল') {
+  if (word === 'today' || word === 'hoje' || token === 'আজ' || token === 'আজকে') return today;
+  if (word === 'yesterday' || word === 'ontem' || token === 'গতকাল') {
     return shiftWorkDate(today, -1);
   }
 
@@ -198,7 +198,7 @@ export function matchEmployees(
     .filter((row): row is { emp: EmployeeView; rank: number } => row.rank !== null)
     .sort(
       (a, b) =>
-        a.rank - b.rank || a.emp.fullName.localeCompare(b.emp.fullName, 'bn'),
+        a.rank - b.rank || a.emp.fullName.localeCompare(b.emp.fullName, 'pt-BR'),
     )
     .slice(0, limit)
     .map((row) => row.emp);
@@ -343,8 +343,8 @@ function SearchBox() {
         aria-controls="gs-list"
         aria-autocomplete="list"
         aria-activedescendant={activeId}
-        aria-label="Search staff or a date"
-        placeholder="Name, code or date  ( / )"
+        aria-label="Buscar colaborador ou data"
+        placeholder="Nome, código ou data  ( / )"
         onFocus={() => {
           setArmed(true);
           setOpen(true);
@@ -395,12 +395,12 @@ function Panel({
   onHover: (index: number) => void;
   onPick: (emp: EmployeeView) => void;
 }) {
-  if (loading) return <Note>Loading the staff list…</Note>;
+  if (loading) return <Note>Carregando a lista da equipe…</Note>;
 
   if (error !== null) {
     return (
       <Note tone="brand">
-        Couldn't load the staff list — try again in a moment.
+        Não foi possível carregar a lista da equipe — tente novamente em instantes.
       </Note>
     );
   }
@@ -408,8 +408,8 @@ function Panel({
   if (parsed.future) {
     return (
       <Note>
-        <b>{formatDate(parsed.date ?? '')}</b> hasn't happened yet. Try today or
-        any earlier day.
+        <b>{formatDate(parsed.date ?? '')}</b> ainda não chegou. Tente hoje ou
+        qualquer dia anterior.
       </Note>
     );
   }
@@ -417,9 +417,9 @@ function Panel({
   if (parsed.text === '' && parsed.date === null) {
     return (
       <Note>
-        Type a staff <b>name</b> or <b>code</b>. Add a date (
+        Digite o <b>nome</b> ou o <b>código</b> de um colaborador. Adicione uma data (
         <span className="num">2026-08-01</span>, <span className="num">01/08/2026</span>,{' '}
-        <b>yesterday</b>) to open that day's timeline.
+        <b>ontem</b>) para abrir a linha do tempo daquele dia.
       </Note>
     );
   }
@@ -427,8 +427,8 @@ function Panel({
   if (people.length === 0) {
     return (
       <Note>
-        Nothing matched. Try part of a name, an empCode or a date — people who
-        have left show up here too.
+        Nenhum resultado. Tente parte de um nome, um código ou uma data — quem
+        já saiu da equipe também aparece aqui.
       </Note>
     );
   }
@@ -442,7 +442,7 @@ function Panel({
                হয় না — জুড়লে "Monবার" বসত।
           */}
           {formatDate(parsed.date)} · {weekdayOf(parsed.date)} —{' '}
-          {parsed.text === '' ? 'whose day?' : "that day's timeline"}
+          {parsed.text === '' ? 'de quem é o dia?' : 'linha do tempo daquele dia'}
         </p>
       )}
 
@@ -461,7 +461,7 @@ function Panel({
           >
             <span className="min-w-0 flex-1 truncate">{emp.fullName}</span>
             {emp.status === 'inactive' && (
-              <span className="flex-none text-[11px] text-ink-3">Inactive</span>
+              <span className="flex-none text-[11px] text-ink-3">Inativo</span>
             )}
             <span className="num flex-none text-[11.5px] text-ink-3">
               {emp.empCode}

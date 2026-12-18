@@ -14,7 +14,7 @@ import { shiftWorkDate, todayInDhaka } from '../lib/format';
 export function DatePicker({
   value,
   onChange,
-  label = 'Date',
+  label = 'Data',
   max = todayInDhaka(),
   min,
   /** ◀ ▶ দিয়ে আগের/পরের দিন — টাইমলাইন পেজে খুব কাজে লাগে */
@@ -35,7 +35,7 @@ export function DatePicker({
       <span className="flex items-center gap-1">
         {withArrows && (
           <ArrowButton
-            label="Previous day"
+            label="Dia anterior"
             onClick={() => onChange(shiftWorkDate(value, -1))}
             disabled={min !== undefined && value <= min}
           >
@@ -58,7 +58,7 @@ export function DatePicker({
 
         {withArrows && (
           <ArrowButton
-            label="Next day"
+            label="Próximo dia"
             onClick={() => onChange(shiftWorkDate(value, 1))}
             disabled={atMax}
           >
@@ -95,13 +95,13 @@ export function DateRange({
   return (
     <div className="flex flex-wrap items-end gap-2">
       <DatePicker
-        label="From"
+        label="De"
         value={from}
         max={max}
         onChange={(next) => onChange({ from: next, to: next > to ? next : to })}
       />
       <DatePicker
-        label="To"
+        label="Até"
         value={to}
         min={from}
         max={max}
@@ -120,7 +120,7 @@ export function DateRange({
 export function MonthPicker({
   value,
   onChange,
-  label = 'Month',
+  label = 'Mês',
   max = todayInDhaka().slice(0, 7),
 }: {
   value: string;

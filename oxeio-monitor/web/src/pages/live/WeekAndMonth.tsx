@@ -67,15 +67,15 @@ export function WeekBars({ days }: { days: TeamTrend['days'] }) {
               {shown.tracked ? (
                 <>
                   <span className="num">{formatDuration(shown.workedSec)}</span>
-                  {shown.expectedStaff === 0 && ' · day off'}
+                  {shown.expectedStaff === 0 && ' · folga'}
                 </>
               ) : (
-                'not tracked yet'
+                'ainda sem registro'
               )}
             </span>
           ) : (
             <>
-              Counted{' '}
+              Contabilizado{' '}
               <span className="num font-semibold text-ink">
                 {formatDuration(seenSec)}
               </span>
@@ -84,8 +84,8 @@ export function WeekBars({ days }: { days: TeamTrend['days'] }) {
               {seen.length < days.length && (
                 <span className="text-ink-3">
                   {' '}
-                  · <span className="num">{seen.length}</span> of{' '}
-                  <span className="num">{days.length}</span> days tracked
+                  · <span className="num">{seen.length}</span> de{' '}
+                  <span className="num">{days.length}</span> dias registrados
                 </span>
               )}
             </>
@@ -121,9 +121,9 @@ export function WeekBars({ days }: { days: TeamTrend['days'] }) {
                 title={
                   d.tracked
                     ? `${formatDateShort(d.date)} — ${formatDuration(d.workedSec)}${
-                        off ? ' · day off' : ''
+                        off ? ' · folga' : ''
                       }`
-                    : `${formatDateShort(d.date)} — not tracked yet`
+                    : `${formatDateShort(d.date)} — ainda sem registro`
                 }
               >
                 {d.tracked ? (
@@ -229,7 +229,7 @@ export function MonthCard({ month }: { month: TeamTrend['month'] }) {
              প্রতিদিন চোখে লাগত অথচ কিছুই বলত না (TodayRing-এর নোট)।
         */}
         <span className="text-xs text-ink-3">
-          of <span className="num">{targetText(month.targetSec)}</span>
+          de <span className="num">{targetText(month.targetSec)}</span>
         </span>
       </div>
 
@@ -243,7 +243,7 @@ export function MonthCard({ month }: { month: TeamTrend['month'] }) {
       <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[11.5px]">
         <span className="text-ink-2">
           <span className="num font-semibold text-ink">{Math.round(pct)}%</span>{' '}
-          of the month&rsquo;s target
+          da meta do mês
         </span>
         {/*
           ⚠️ "পিছিয়ে" **লাল নয়**, আর সেটা ইচ্ছাকৃত। এই থিমে সলিড লাল মানে
@@ -254,7 +254,7 @@ export function MonthCard({ month }: { month: TeamTrend['month'] }) {
           <span className="num font-semibold">
             {formatDuration(Math.abs(month.paceSec))}
           </span>{' '}
-          {ahead ? 'ahead of pace' : 'behind pace'}
+          {ahead ? 'acima do ritmo' : 'abaixo do ritmo'}
         </span>
       </div>
 
@@ -264,9 +264,9 @@ export function MonthCard({ month }: { month: TeamTrend['month'] }) {
             ⚠️ তারিখটায় `.num` নয় — tabular figures ওকে `13  Aug`-এর মতো
                ঢিলে দেখাত। সমান-প্রস্থ অঙ্ক কেবল কলামে সাজানো সংখ্যার জন্য।
           */}
-          Pace counts whole days from {formatDateShort(month.trackedFrom)}, when
-          tracking started — the days before it, and today, are not counted
-          against anyone.
+          O ritmo conta dias completos a partir de {formatDateShort(month.trackedFrom)}, quando
+          o monitoramento começou — os dias anteriores e o dia de hoje não contam
+          contra ninguém.
         </p>
       )}
     </div>
@@ -318,7 +318,7 @@ export function FewestHours({
   if (people.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-ink-3">
-        No one to show yet — the list fills in as days are counted.
+        Ninguém para mostrar ainda — a lista é preenchida conforme os dias são contabilizados.
       </p>
     );
   }
@@ -340,8 +340,8 @@ export function FewestHours({
             */}
             <div className="mt-0.5 text-[11.5px] text-ink-3">
               {p.daysCounted === 0
-                ? `Nothing counted in ${days} days`
-                : `${p.daysCounted} of ${days} days counted`}
+                ? `Nada contabilizado em ${days} dias`
+                : `${p.daysCounted} de ${days} dias contabilizados`}
             </div>
           </div>
           <span className="num text-[13px] font-semibold">
@@ -357,7 +357,7 @@ export function TopPerformers({ leaders }: { leaders: TeamTrend['leaders'] }) {
   if (leaders.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-ink-3">
-        No hours counted yet — the list fills in as people work.
+        Nenhuma hora contabilizada ainda — a lista é preenchida conforme a equipe trabalha.
       </p>
     );
   }

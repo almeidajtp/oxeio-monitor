@@ -39,7 +39,7 @@ export function ProgressRing({
   max,
   size = 46,
   label,
-  ariaLabel = 'Progress',
+  ariaLabel = 'Progresso',
 }: {
   /** যত হয়েছে (সেকেন্ড বা ঘণ্টা — একই একক হলেই হলো) */
   value: number;
@@ -75,7 +75,7 @@ export function ProgressRing({
       className="relative flex-none"
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`${ariaLabel} — ${Math.round(pct)} percent`}
+      aria-label={`${ariaLabel} — ${Math.round(pct)} por cento`}
       title={`${ariaLabel} — ${Math.round(pct)}%`}
     >
       {/* -90° ঘুরিয়ে দেওয়া, যাতে ভরাট উপর থেকে শুরু হয় */}
@@ -128,7 +128,7 @@ export function ProgressBar({
   value,
   max,
   className = '',
-  ariaLabel = 'Progress',
+  ariaLabel = 'Progresso',
   tone = 'auto',
 }: {
   value: number;
@@ -154,7 +154,7 @@ export function ProgressBar({
     <div
       className={`h-1.5 overflow-hidden rounded-full bg-line ${className}`}
       role="img"
-      aria-label={`${ariaLabel} — ${Math.round(pct)} percent`}
+      aria-label={`${ariaLabel} — ${Math.round(pct)} por cento`}
     >
       <div
         className={`h-full rounded-full transition-[width] duration-700 ${
@@ -191,7 +191,7 @@ export function TodayMeter({
   value,
   max,
   className = '',
-  ariaLabel = "Today's target",
+  ariaLabel = 'Meta de hoje',
 }: {
   kind: 'counted' | 'zero' | 'unknown';
   value: number;
@@ -211,7 +211,7 @@ export function TodayMeter({
               'border border-dashed border-line'
         } ${className}`}
         role="img"
-        aria-label={unknown ? `${ariaLabel} — not counted yet` : `${ariaLabel} — nothing counted today`}
+        aria-label={unknown ? `${ariaLabel} — ainda não contabilizado` : `${ariaLabel} — nada contabilizado hoje`}
       />
     );
   }
@@ -224,7 +224,7 @@ export function TodayMeter({
     <div
       className={`h-1.5 overflow-hidden rounded-full bg-line ${className}`}
       role="img"
-      aria-label={`${ariaLabel} — ${Math.round(pct)} percent`}
+      aria-label={`${ariaLabel} — ${Math.round(pct)} por cento`}
     >
       <div
         className={`h-full min-w-[2px] rounded-full transition-[width] duration-700 ${

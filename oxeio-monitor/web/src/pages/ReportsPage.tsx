@@ -40,10 +40,10 @@ interface TabDef extends TabItem<TabId> {
 }
 
 const TABS: TabDef[] = [
-  { id: 'attendance', label: 'Attendance' },
-  { id: 'summary', label: 'Summary' },
-  { id: 'productivity', label: 'Apps & sites' },
-  { id: 'payroll', label: 'Payroll', ownerOnly: true },
+  { id: 'attendance', label: 'Frequência' },
+  { id: 'summary', label: 'Resumo' },
+  { id: 'productivity', label: 'Apps e sites' },
+  // Vociem pilot: payroll tab (design-studio client) hidden
 ];
 
 /** সার্ভারের ডিফল্টও ২৫ — এক রাখা হয়েছে যাতে পর্দা আর Excel এক কথা বলে */
@@ -62,10 +62,10 @@ export function ReportsPage() {
    */
   if (!seesEveryone(user?.role)) {
     return (
-      <Page title="Reports">
+      <Page title="Relatórios">
         <Empty
-          title="You don't have access"
-          hint="Reports and exports are for the owner and managers only."
+          title="Você não tem acesso"
+          hint="Relatórios e exportações são exclusivos do administrador e dos gestores."
         />
       </Page>
     );
@@ -116,11 +116,11 @@ function ReportsBoard({ isOwner }: { isOwner: boolean }) {
 
   return (
     <Page
-      title="Reports"
+      title="Relatórios"
       subtitle={
         isPayroll
-          ? `${formatMonth(month)} — monthly payroll hours`
-          : `${formatDate(range.from)} — ${formatDate(range.to)} · ${days} days`
+          ? `${formatMonth(month)} — horas da folha de pagamento do mês`
+          : `${formatDate(range.from)} — ${formatDate(range.to)} · ${days} ${days === 1 ? 'dia' : 'dias'}`
       }
       actions={
         // ⚠️ পে-রোলের কোনো Excel endpoint সার্ভারে নেই — বোতামটা দেখালে
@@ -130,9 +130,9 @@ function ReportsBoard({ isOwner }: { isOwner: boolean }) {
             onClick={startDownload}
             disabled={download.busy || tooLong}
             tone="primary"
-            title="The file is built on the server first — a long range takes a moment"
+            title="O arquivo é gerado no servidor primeiro — períodos longos podem levar alguns instantes"
           >
-            {download.busy ? 'Preparing…' : 'Download Excel'}
+            {download.busy ? 'Preparando…' : 'Baixar Excel'}
           </Button>
         )
       }
@@ -140,7 +140,7 @@ function ReportsBoard({ isOwner }: { isOwner: boolean }) {
       <Tabs
         items={tabs}
         active={tab}
-        label="Report type"
+        label="Tipo de relatório"
         onChange={(next) => {
           setTab(next);
           // আগের ট্যাবের ডাউনলোড-ভুলটা নতুন ট্যাবে ঝুলিয়ে রাখা যায় না
@@ -162,7 +162,7 @@ function ReportsBoard({ isOwner }: { isOwner: boolean }) {
               value={employeeId}
               onChange={setEmployeeId}
               allowAll
-              allLabel="Everyone"
+              allLabel="Todos"
               // ⚠️ চলে যাওয়া কর্মীর পুরোনো মাসও রিপোর্টে লাগে, তাই
               //    নিষ্ক্রিয়দেরও তালিকায় রাখা হয়
               includeInactive
@@ -170,19 +170,19 @@ function ReportsBoard({ isOwner }: { isOwner: boolean }) {
 
             {tab === 'summary' && (
               <SelectField
-                label="Group by"
+                label="Agrupar por"
                 value={groupBy}
                 onChange={(next) => setGroupBy(next as GroupBy)}
                 options={[
-                  { value: 'month', label: 'Month' },
-                  { value: 'week', label: 'Week' },
+                  { value: 'month', label: 'Mês' },
+                  { value: 'week', label: 'Semana' },
                 ]}
               />
             )}
 
             {tab === 'productivity' && (
               <SelectField
-                label="Top how many"
+                label="Quantos no ranking"
                 value={String(limit)}
                 onChange={(next) => setLimit(Number(next))}
                 options={TOP_LIMITS.map((n) => ({
@@ -269,11 +269,11 @@ function SelectField({
 function RangeTooLong({ days }: { days: number }): ReactNode {
   return (
     <div className="rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center">
-      <p className="text-sm font-medium text-ink-2">That range is too long</p>
+      <p className="text-sm font-medium text-ink-2">Esse período é longo demais</p>
       <p className="mx-auto mt-1.5 max-w-md text-xs text-ink-3">
-        One report covers at most <span className="num">{MAX_REPORT_DAYS}</span>{' '}
-        days; you asked for <span className="num">{days}</span>. Move the start
-        date closer.
+        Um relatório cobre no máximo <span className="num">{MAX_REPORT_DAYS}</span>{' '}
+        dias; você pediu <span className="num">{days}</span>. Aproxime a data de
+        início.
       </p>
     </div>
   );

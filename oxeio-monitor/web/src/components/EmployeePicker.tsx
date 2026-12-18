@@ -24,9 +24,9 @@ import { useApi } from '../api/useApi';
 export function EmployeePicker({
   value,
   onChange,
-  label = 'Staff',
+  label = 'Colaborador',
   allowAll = false,
-  allLabel = 'Everyone',
+  allLabel = 'Todos',
   includeInactive = false,
   className = '',
 }: {
@@ -61,16 +61,16 @@ export function EmployeePicker({
           ⚠️ তিনটে অবস্থাই এখানে দেখাতে হয় — নইলে তালিকা খালি থাকলে
              ফাঁকা ড্রপডাউন দেখে মনে হতো কন্ট্রোলটাই ভাঙা।
         */}
-        {loading && <option value="">Loading…</option>}
-        {error && <option value="">Couldn't load the list</option>}
+        {loading && <option value="">Carregando…</option>}
+        {error && <option value="">Não foi possível carregar a lista</option>}
 
         {!loading && !error && (
           <>
             {allowAll && <option value="">{allLabel}</option>}
             {!allowAll && value === null && (
-              <option value="">— Choose —</option>
+              <option value="">— Escolha —</option>
             )}
-            {rows.length === 0 && <option value="">No staff yet</option>}
+            {rows.length === 0 && <option value="">Nenhum colaborador ainda</option>}
             {rows.map((emp) => (
               <option key={emp.id} value={emp.id}>
                 {emp.fullName} · {emp.empCode}

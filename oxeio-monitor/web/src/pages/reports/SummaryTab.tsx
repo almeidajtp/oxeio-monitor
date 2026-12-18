@@ -46,13 +46,13 @@ export function SummaryTab({
     [from, to, employeeId, groupBy],
   );
 
-  if (loading && !data) return <Loading label="Loading summary…" />;
+  if (loading && !data) return <Loading label="Carregando resumo…" />;
   if (error) return <ErrorBox error={error} retry={reload} />;
   if (!data || data.rows.length === 0) {
     return (
       <Empty
-        title="No summary for this range"
-        hint="Summaries are built from the daily figures. Until the agent sends data this page stays empty — try other dates."
+        title="Nenhum resumo para este período"
+        hint="Os resumos são montados a partir dos números diários. Enquanto o agente não enviar dados, esta página fica vazia — tente outras datas."
       />
     );
   }
@@ -73,21 +73,21 @@ export function SummaryTab({
   const columns: Column<SummaryRow>[] = [
     {
       key: 'person',
-      header: 'Staff',
+      header: 'Colaborador',
       render: (row) => (
         <PersonCell fullName={row.fullName} empCode={row.empCode} />
       ),
     },
     {
       key: 'bucket',
-      header: groupBy === 'month' ? 'Month' : 'Week',
+      header: groupBy === 'month' ? 'Mês' : 'Semana',
       render: (row) => (
         <span className="num whitespace-nowrap">{bucketLabel(row)}</span>
       ),
     },
     {
       key: 'workdays',
-      header: 'Workdays',
+      header: 'Dias úteis',
       align: 'right',
       render: (row) => (
         <span className="num text-ink-3">{formatCount(row.workdays)}</span>
@@ -95,7 +95,7 @@ export function SummaryTab({
     },
     {
       key: 'daysWithWork',
-      header: 'Days worked',
+      header: 'Dias trabalhados',
       align: 'right',
       render: (row) => (
         <span className="num">{formatCount(row.daysWithWork)}</span>
@@ -103,19 +103,19 @@ export function SummaryTab({
     },
     {
       key: 'worked',
-      header: 'Worked',
+      header: 'Trabalhado',
       align: 'right',
       render: (row) => <Hours hours={row.workedHours} />,
     },
     {
       key: 'adjustment',
-      header: 'Adjustment',
+      header: 'Ajuste',
       align: 'right',
       render: (row) => <SignedHours hours={row.adjustmentHours} />,
     },
     {
       key: 'credited',
-      header: 'Counted',
+      header: 'Contabilizado',
       align: 'right',
       render: (row) => (
         <Hours hours={row.creditedHours} className="font-semibold" />
@@ -129,7 +129,7 @@ export function SummaryTab({
        *    আর সেই বানানো সংখ্যাটায় এজেন্ট বসার আগের দিনগুলোও থাকত।
        */
       key: 'target',
-      header: 'Target · days shown',
+      header: 'Meta · dias exibidos',
       align: 'right',
       render: (row) => <Hours hours={row.targetHours} tone="muted" />,
     },
@@ -138,13 +138,13 @@ export function SummaryTab({
       //    ছোঁয়া কোনো সমস্যা নয়, তাই ওটা লাল থাকে না। চলতি অবস্থায়
       //    নিরপেক্ষ `ink`; লাল এই টেবিলে শুধু ঘাটতির কলামে।
       key: 'pace',
-      header: 'Progress',
+      header: 'Progresso',
       className: 'w-24',
       render: (row) => (
         <ProgressBar
           value={hoursToSeconds(row.creditedHours)}
           max={hoursToSeconds(row.targetHours)}
-          ariaLabel="Target"
+          ariaLabel="Meta"
         />
       ),
     },
@@ -156,7 +156,7 @@ export function SummaryTab({
       //    হয়েছে ও শেষ হয়েছে (`SummaryRow.shortfallHours`)। কথাটা না
       //    লিখলে টেবিলটা নিজেই নিজের সাথে অমিল দেখাত।
       key: 'shortfall',
-      header: 'Shortfall vs expected',
+      header: 'Déficit vs. esperado',
       align: 'right',
       render: (row) =>
         row.shortfallHours > 0 ? (
@@ -169,7 +169,7 @@ export function SummaryTab({
     },
     {
       key: 'overtime',
-      header: 'Overtime',
+      header: 'Hora extra',
       align: 'right',
       render: (row) =>
         row.overtimeHours > 0 ? (
@@ -188,8 +188,8 @@ export function SummaryTab({
         গিয়ে ভাবতেন Shortfall কলামে ভুল আছে।
       */}
       <Card
-        title={groupBy === 'month' ? 'Month by Month' : 'Week by Week'}
-        hint="Counted = worked + adjustment. Shortfall is measured only against what was expected by yesterday — days before tracking started, and today, are never counted as a shortfall."
+        title={groupBy === 'month' ? 'Mês a mês' : 'Semana a semana'}
+        hint="Contabilizado = trabalhado + ajuste. O déficit é medido só em relação ao esperado até ontem — dias antes do início do monitoramento, e o dia de hoje, nunca contam como déficit."
         padded={false}
       >
         <Table

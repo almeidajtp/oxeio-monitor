@@ -58,14 +58,14 @@ function ShotTile({
       // ⚠️ পুরো ঘরটাই বোতাম — শুধু ছবিতে ক্লিক ধরলে নিচের সময়/অ্যাপের
       //    সরু পট্টিতে চাপ দিয়ে কিছুই হতো না, আর সেটা ভাঙা মনে হতো।
       className="block w-full overflow-hidden rounded-lg border border-line bg-surface text-left transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
-      aria-label={`Screenshot at ${time}${showName ? `, ${item.fullName}` : ''}`}
+      aria-label={`Captura de tela às ${time}${showName ? `, ${item.fullName}` : ''}`}
     >
       <div className="relative aspect-[16/10] bg-paper">
         {dead ? (
           // ⭐ ভাঙা আইকনের বদলে ভদ্র একটা বার্তা — ধূসর, লাল নয়: এটা কারো
           // ভুল নয়, ফাইলটা মেয়াদ পেরিয়ে মুছে গেছে (retention, ADR-006)।
           <span className="absolute inset-0 grid place-items-center px-2 text-center text-[11px] text-ink-3">
-            Image no longer available
+            Imagem não está mais disponível
           </span>
         ) : (
           <img

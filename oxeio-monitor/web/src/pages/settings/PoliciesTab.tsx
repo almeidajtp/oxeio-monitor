@@ -43,24 +43,24 @@ import {
 
 /** ISO দিন — সোম = ১ … রবি = ৭ (`weeklyOffDay`) */
 const OFF_DAY_OPTIONS = [
-  { value: '', label: 'None — every day is a workday' },
-  { value: '1', label: 'Monday' },
-  { value: '2', label: 'Tuesday' },
-  { value: '3', label: 'Wednesday' },
-  { value: '4', label: 'Thursday' },
-  { value: '5', label: 'Friday' },
-  { value: '6', label: 'Saturday' },
-  { value: '7', label: 'Sunday' },
+  { value: '', label: 'Nenhuma — todos os dias são úteis' },
+  { value: '1', label: 'Segunda-feira' },
+  { value: '2', label: 'Terça-feira' },
+  { value: '3', label: 'Quarta-feira' },
+  { value: '4', label: 'Quinta-feira' },
+  { value: '5', label: 'Sexta-feira' },
+  { value: '6', label: 'Sábado' },
+  { value: '7', label: 'Domingo' },
 ];
 
 const OFF_DAY_LABEL: Record<number, string> = {
-  1: 'Mon',
-  2: 'Tue',
-  3: 'Wed',
-  4: 'Thu',
-  5: 'Fri',
-  6: 'Sat',
-  7: 'Sun',
+  1: 'Seg',
+  2: 'Ter',
+  3: 'Qua',
+  4: 'Qui',
+  5: 'Sex',
+  6: 'Sáb',
+  7: 'Dom',
 };
 
 /**
@@ -93,7 +93,7 @@ function WorkPoliciesSection() {
   const columns: Column<WorkPolicyView>[] = [
     {
       key: 'name',
-      header: 'Name',
+      header: 'Nome',
       render: (policy) => (
         <div className="min-w-0">
           <div className="truncate font-medium text-ink">{policy.name}</div>
@@ -105,7 +105,7 @@ function WorkPoliciesSection() {
     },
     {
       key: 'target',
-      header: 'Monthly target',
+      header: 'Meta mensal',
       align: 'right',
       render: (policy) => (
         <span className="num">
@@ -116,23 +116,23 @@ function WorkPoliciesSection() {
     },
     {
       key: 'workdays',
-      header: 'Workdays',
+      header: 'Dias úteis',
       align: 'right',
       render: (policy) => <span className="num">{policy.expectedWorkdays}</span>,
     },
     {
       key: 'off',
-      header: 'Weekly off',
+      header: 'Folga semanal',
       render: (policy) =>
         policy.weeklyOffDay === null ? (
-          <span className="text-ink-3">None</span>
+          <span className="text-ink-3">Nenhuma</span>
         ) : (
           (OFF_DAY_LABEL[policy.weeklyOffDay] ?? String(policy.weeklyOffDay))
         ),
     },
     {
       key: 'office',
-      header: 'Office hours',
+      header: 'Expediente',
       render: (policy) =>
         policy.officeFrom && policy.officeTo ? (
           <span className="num">
@@ -140,12 +140,12 @@ function WorkPoliciesSection() {
           </span>
         ) : (
           // ⚠️ "সারাদিন" মানে অ্যালার্ট কখনো চুপ থাকবে না — সেটা লুকোনো নয়
-          <span className="text-ink-3">all day</span>
+          <span className="text-ink-3">o dia todo</span>
         ),
     },
     {
       key: 'window',
-      header: 'Screenshot window',
+      header: 'Janela de capturas de tela',
       render: (policy) => (
         <span className="num">
           {policy.screenshotFrom ?? '07:00'}–{policy.screenshotTo ?? '23:00'}
@@ -154,7 +154,7 @@ function WorkPoliciesSection() {
     },
     {
       key: 'idle',
-      header: 'Idle threshold',
+      header: 'Limite de ociosidade',
       align: 'right',
       render: (policy) => (
         <span className="num">{formatDuration(policy.idleThresholdSec)}</span>
@@ -162,7 +162,7 @@ function WorkPoliciesSection() {
     },
     {
       key: 'slot',
-      header: 'Slot',
+      header: 'Intervalo',
       align: 'right',
       render: (policy) => (
         <span className="num">
@@ -173,7 +173,7 @@ function WorkPoliciesSection() {
     },
     {
       key: 'people',
-      header: 'Staff',
+      header: 'Colaboradores',
       align: 'right',
       render: (policy) => <span className="num">{policy.employeeCount}</span>,
     },
@@ -182,9 +182,9 @@ function WorkPoliciesSection() {
       header: 'Status',
       render: (policy) =>
         policy.isActive ? (
-          <Chip tone="counted">Open</Chip>
+          <Chip tone="counted">Aberta</Chip>
         ) : (
-          <Chip>Closed</Chip>
+          <Chip>Encerrada</Chip>
         ),
     },
     {
@@ -193,18 +193,18 @@ function WorkPoliciesSection() {
       align: 'right',
       render: (policy) => (
         <RowActions>
-          <MiniButton onClick={() => setEditing(policy)}>Edit</MiniButton>
+          <MiniButton onClick={() => setEditing(policy)}>Editar</MiniButton>
           {policy.isActive ? (
             <MiniButton
               tone="danger"
               onClick={() => setClosing(policy)}
               title={
                 policy.employeeCount > 0
-                  ? 'Move the people on this policy to another one first'
+                  ? 'Mova primeiro as pessoas desta política para outra'
                   : undefined
               }
             >
-              Close
+              Encerrar
             </MiniButton>
           ) : (
             /**
@@ -216,7 +216,7 @@ function WorkPoliciesSection() {
              *
              * ⚠️ `danger` নয় — খোলার দিকটা নিরাপদ দিক।
              */
-            <MiniButton onClick={() => setReopening(policy)}>Reopen</MiniButton>
+            <MiniButton onClick={() => setReopening(policy)}>Reabrir</MiniButton>
           )}
         </RowActions>
       ),
@@ -228,15 +228,15 @@ function WorkPoliciesSection() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold tracking-tight">
-            Work policies
+            Políticas de trabalho
           </h2>
           <p className="mt-0.5 text-xs text-ink-3">
-            Monthly target, screenshot window and idle threshold — everything
-            about a person's day comes from here
+            Meta mensal, janela de capturas de tela e limite de ociosidade — tudo
+            sobre o dia de uma pessoa vem daqui
           </p>
         </div>
         <Button tone="primary" onClick={() => setCreating(true)}>
-          New policy
+          Nova política
         </Button>
       </div>
 
@@ -245,10 +245,10 @@ function WorkPoliciesSection() {
            থাকে সত্যিকারের বিপদের জন্য (নিশ্চিতকরণের বাক্সগুলো দেখুন)।
       */}
       <Notice>
-        Change a number here and the next config sync changes{' '}
-        <strong>how every PC behaves</strong> — when idle starts counting, when
-        screenshots are taken. Change the monthly target and everyone's progress
-        percentage moves with it.
+        Altere um número aqui e a próxima sincronização de configuração muda{' '}
+        <strong>o comportamento de todos os PCs</strong> — quando a ociosidade
+        começa a contar, quando as capturas de tela são feitas. Altere a meta
+        mensal e o percentual de progresso de todos muda junto.
       </Notice>
 
       {policies.loading && !policies.data && <Loading />}
@@ -258,11 +258,11 @@ function WorkPoliciesSection() {
 
       {!policies.loading && !policies.error && rows.length === 0 && (
         <Empty
-          title="No work policy yet"
-          hint="At least one policy is needed — without it nobody has a monthly target and the progress ring never fills. Create one with the default 208 hours."
+          title="Nenhuma política de trabalho ainda"
+          hint="É preciso ter pelo menos uma política — sem ela ninguém tem meta mensal e o anel de progresso nunca enche. Crie uma com o padrão de 208 horas."
           action={
             <Button tone="primary" onClick={() => setCreating(true)}>
-              New policy
+              Nova política
             </Button>
           }
         />
@@ -394,24 +394,26 @@ function PolicyForm({
 
   return (
     <Modal
-      title={policy ? `${policy.name} — Edit` : 'New Work Policy'}
+      title={policy ? `${policy.name} — Editar` : 'Nova política de trabalho'}
       hint={
         policy && policy.employeeCount > 0
-          ? `${policy.employeeCount} people are on this policy`
+          ? policy.employeeCount === 1
+            ? '1 pessoa está nesta política'
+            : `${policy.employeeCount} pessoas estão nesta política`
           : undefined
       }
       onClose={onClose}
       footer={
         <>
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             tone="primary"
             onClick={submit}
             disabled={busy || form.name.trim() === ''}
           >
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? 'Salvando…' : 'Salvar'}
           </Button>
         </>
       }
@@ -420,18 +422,18 @@ function PolicyForm({
         <FormGrid>
           <FullWidth>
             <TextField
-              label="Name"
+              label="Nome"
               value={form.name}
               onChange={set('name')}
               required
               autoFocus
               maxLength={120}
-              placeholder="General staff"
+              placeholder="Equipe geral"
             />
           </FullWidth>
 
           <TextField
-            label="Monthly target (hours)"
+            label="Meta mensal (horas)"
             type="number"
             value={form.monthlyTargetHours}
             onChange={set('monthlyTargetHours')}
@@ -439,78 +441,78 @@ function PolicyForm({
             min={1}
             max={744}
             step="0.01"
-            hint="The only target that is stored. The daily target is derived from this — monthly target ÷ workdays. Default 208."
+            hint="A única meta armazenada. A meta diária é derivada dela — meta mensal ÷ dias úteis. Padrão: 208."
           />
           <TextField
-            label="Expected workdays"
+            label="Dias úteis esperados"
             type="number"
             value={form.expectedWorkdays}
             onChange={set('expectedWorkdays')}
             mono
             min={1}
             max={31}
-            hint="How many days of work the month is assumed to hold — used for pace, and it divides the daily target"
+            hint="Quantos dias de trabalho o mês deve ter — usado para o ritmo e para dividir a meta diária"
           />
 
           <SelectField
-            label="Weekly off"
+            label="Folga semanal"
             value={form.weeklyOffDay}
             onChange={set('weeklyOffDay')}
             options={OFF_DAY_OPTIONS}
-            hint="This is not a block — hours worked on a day off still count in full"
+            hint="Não é um bloqueio — horas trabalhadas na folga contam integralmente"
           />
           <TextField
-            label="Office opens"
+            label="Início do expediente"
             type="time"
             value={form.officeFrom}
             onChange={set('officeFrom')}
             mono
           />
           <TextField
-            label="Office closes"
+            label="Fim do expediente"
             type="time"
             value={form.officeTo}
             onChange={set('officeTo')}
             mono
-            hint="Outside these hours — and on the weekly off day and holidays — a quiet PC raises no alert. Hours worked outside them still count in full."
+            hint="Fora desse horário — e na folga semanal e feriados — um PC parado não gera alerta. Horas trabalhadas fora dele contam integralmente."
           />
 
           <TextField
-            label="Idle threshold"
+            label="Limite de ociosidade"
             type="number"
             value={form.idleThresholdSec}
             onChange={set('idleThresholdSec')}
             mono
             min={10}
             max={3600}
-            hint="Seconds. Once the keyboard and mouse have been quiet this long, the time stops counting."
+            hint="Segundos. Quando teclado e mouse ficam parados por esse tempo, o tempo deixa de contar."
           />
 
           <TextField
-            label="Screenshots from"
+            label="Capturas de tela a partir de"
             type="time"
             value={form.screenshotFrom}
             onChange={set('screenshotFrom')}
             mono
           />
           <TextField
-            label="Screenshots until"
+            label="Capturas de tela até"
             type="time"
             value={form.screenshotTo}
             onChange={set('screenshotTo')}
             mono
-            hint="No screenshot is ever taken outside this window"
+            hint="Nenhuma captura de tela é feita fora dessa janela"
           />
 
           <TextField
-            label="Slot (minutes)"
+            label="Intervalo (minutos)"
             type="number"
             value={form.slotMinutes}
             onChange={set('slotMinutes')}
             mono
             min={1}
             max={60}
-            hint="How long each cell of the timeline is"
+            hint="Duração de cada célula da linha do tempo"
           />
         </FormGrid>
 
@@ -542,9 +544,9 @@ function ReopenPolicyDialog({
 
   return (
     <ConfirmDialog
-      title={`Reopen "${policy.name}"?`}
-      intro="New staff can be put on this policy again. Nothing about past months changes."
-      confirmLabel="Reopen"
+      title={`Reabrir "${policy.name}"?`}
+      intro="Novos colaboradores poderão ser colocados nesta política de novo. Nada muda nos meses anteriores."
+      confirmLabel="Reabrir"
       tone="primary"
       busy={busy}
       error={error}
@@ -573,14 +575,14 @@ function ClosePolicyDialog({
 
   return (
     <ConfirmDialog
-      title={`Close "${policy.name}"?`}
-      intro="The policy is not deleted, only closed — past months rest on it, so the record stays."
+      title={`Encerrar "${policy.name}"?`}
+      intro="A política não é excluída, apenas encerrada — os meses anteriores dependem dela, então o registro permanece."
       warning={
         occupied
-          ? `${policy.employeeCount} people are still on this policy. The server will refuse to close it — move them to another policy first.`
-          : 'No new staff member can be put on this policy again.'
+          ? `${policy.employeeCount === 1 ? '1 pessoa ainda está' : `${policy.employeeCount} pessoas ainda estão`} nesta política. O servidor vai recusar o encerramento — mova-as para outra política primeiro.`
+          : 'Nenhum novo colaborador poderá ser colocado nesta política.'
       }
-      confirmLabel="Close"
+      confirmLabel="Encerrar"
       busy={busy}
       error={error}
       onClose={onClose}

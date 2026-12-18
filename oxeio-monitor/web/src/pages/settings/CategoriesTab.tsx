@@ -47,31 +47,37 @@ import {
  */
 
 const MATCH_LABEL: Record<MatchType, string> = {
-  process: 'Process',
-  domain: 'Domain',
-  title_regex: 'Title regex',
+  process: 'Processo',
+  domain: 'Domínio',
+  title_regex: 'Regex do título',
 };
 
 const MATCH_OPTIONS = [
-  { value: 'process', label: 'Process — code.exe' },
-  { value: 'domain', label: 'Domain — youtube.com' },
-  { value: 'title_regex', label: 'Title regex' },
+  { value: 'process', label: 'Processo — code.exe' },
+  { value: 'domain', label: 'Domínio — youtube.com' },
+  { value: 'title_regex', label: 'Regex do título' },
 ];
 
 /** ⭐ মকআপের ভাষাই রাখা হয়েছে — রিপোর্টের লেজেন্ডেও এই তিনটে শব্দই */
 const CATEGORY_OPTIONS = [
-  { value: 'productive', label: 'Productive' },
-  { value: 'neutral', label: 'Neutral' },
-  { value: 'unproductive', label: 'Unproductive' },
+  { value: 'productive', label: 'Produtivo' },
+  { value: 'neutral', label: 'Neutro' },
+  { value: 'unproductive', label: 'Improdutivo' },
 ];
+
+const CATEGORY_LABEL: Record<Productivity, string> = {
+  productive: 'Produtivo',
+  neutral: 'Neutro',
+  unproductive: 'Improdutivo',
+};
 
 const PATTERN_HINT: Record<MatchType, string> = {
   process:
-    'The file name only — never a full path (for example code.exe). The agent sends nothing but the name.',
+    'Só o nome do arquivo — nunca o caminho completo (por exemplo, code.exe). O agente envia apenas o nome.',
   domain:
-    'The domain only, never a full URL (for example youtube.com). Full URLs are never stored, so a rule with a "/" in it would never match anything.',
+    'Só o domínio, nunca a URL completa (por exemplo, youtube.com). URLs completas nunca são armazenadas, então uma regra com "/" nunca vai corresponder a nada.',
   title_regex:
-    'A JavaScript regex, case-insensitive. Matched against the window title.',
+    'Uma regex JavaScript, sem diferenciar maiúsculas de minúsculas. Comparada com o título da janela.',
 };
 
 export function CategoriesTab() {
@@ -89,34 +95,34 @@ export function CategoriesTab() {
   const columns: Column<CategoryRuleView>[] = [
     {
       key: 'priority',
-      header: 'Priority',
+      header: 'Prioridade',
       align: 'right',
       render: (rule) => <span className="num">{rule.priority}</span>,
     },
     {
       key: 'matchType',
-      header: 'Type',
+      header: 'Tipo',
       render: (rule) => <Chip>{MATCH_LABEL[rule.matchType]}</Chip>,
     },
     {
       key: 'pattern',
-      header: 'Pattern',
+      header: 'Padrão',
       render: (rule) => <span className="num">{rule.pattern}</span>,
     },
     {
       key: 'displayName',
-      header: 'Shown as',
+      header: 'Exibido como',
       render: (rule) => rule.displayName,
     },
     {
       key: 'category',
-      header: 'Category',
+      header: 'Categoria',
       // ⭐ ব্র্যান্ডের নিয়মটাই এখানে হুবহু খাটে: নিরেট `ink` = গোনা হওয়া
       //    কাজ, ধূসর = গোনা হয়নি। লাল ব্যবহার করা হয়নি — unproductive
       //    হওয়া কোনো ভুল নয়, শুধু একটা শ্রেণি।
       render: (rule) => (
         <Chip tone={rule.category === 'productive' ? 'counted' : 'muted'}>
-          {rule.category}
+          {CATEGORY_LABEL[rule.category]}
         </Chip>
       ),
     },
@@ -126,9 +132,9 @@ export function CategoriesTab() {
       align: 'right',
       render: (rule) => (
         <RowActions>
-          <MiniButton onClick={() => setEditing(rule)}>Edit</MiniButton>
+          <MiniButton onClick={() => setEditing(rule)}>Editar</MiniButton>
           <MiniButton tone="danger" onClick={() => setRemoving(rule)}>
-            Delete
+            Excluir
           </MiniButton>
         </RowActions>
       ),
@@ -138,18 +144,18 @@ export function CategoriesTab() {
   return (
     <div className="space-y-3">
       <Notice>
-        <strong>Lower number wins</strong> — the first rule that matches is the
-        one that sticks, and the list below is in exactly that order, so a rule
-        higher up beats one lower down. Setting 200 does not mean "more
-        important"; it puts the rule practically last.
+        <strong>O menor número vence</strong> — a primeira regra que corresponder
+        é a que vale, e a lista abaixo está exatamente nessa ordem, então uma regra
+        mais acima vence uma mais abaixo. Definir 200 não significa "mais
+        importante"; coloca a regra praticamente por último.
       </Notice>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button onClick={() => setRerunning(true)}>
-          Apply rules to past rows
+          Aplicar regras a linhas antigas
         </Button>
         <Button tone="primary" onClick={() => setCreating(true)}>
-          New rule
+          Nova regra
         </Button>
       </div>
 
@@ -164,11 +170,11 @@ export function CategoriesTab() {
 
       {!rules.loading && !rules.error && rows.length === 0 && (
         <Empty
-          title="No category rules at all"
-          hint="Without rules every app and site stays 'unknown' and no productivity score is ever produced. The seed normally installs 80+ rules — having none is not normal."
+          title="Nenhuma regra de categoria"
+          hint="Sem regras, todo app e site fica como 'desconhecido' e nenhuma pontuação de produtividade é gerada. A instalação inicial normalmente cria mais de 80 regras — não ter nenhuma não é normal."
           action={
             <Button tone="primary" onClick={() => setCreating(true)}>
-              New rule
+              Nova regra
             </Button>
           }
         />
@@ -177,8 +183,8 @@ export function CategoriesTab() {
       {rows.length > 0 && (
         <Card
           padded={false}
-          title={`Rules · ${rows.length}`}
-          hint="Matched in exactly the order shown below"
+          title={`Regras · ${rows.length}`}
+          hint="Comparadas exatamente na ordem abaixo"
         >
           <Table
             columns={columns}
@@ -270,12 +276,12 @@ function RuleForm({
         // ⚠️ রুল **বদলানোর** পর `onlyUnmatched: false` লাগে — পুরোনো
         //    সিদ্ধান্ত বসানো সারিগুলো নইলে পুরোনোই থেকে যেত
         onSaved(
-          'Rule changed. Rows already stored still carry the old decision — run "Apply rules to past rows" and choose "All rows".',
+          'Regra alterada. As linhas já armazenadas mantêm a decisão antiga — use "Aplicar regras a linhas antigas" e escolha "Todas as linhas".',
         );
       } else {
         await createCategory(body);
         onSaved(
-          'New rule added. It applies to data arriving from now on; to apply it to old unknown rows as well, run "Apply rules to past rows".',
+          'Nova regra adicionada. Ela vale para os dados que chegarem a partir de agora; para aplicá-la também às linhas antigas desconhecidas, use "Aplicar regras a linhas antigas".',
         );
       }
     });
@@ -283,16 +289,16 @@ function RuleForm({
 
   return (
     <Modal
-      title={rule ? 'Edit rule' : 'New category rule'}
-      hint="Which category an app or site falls into"
+      title={rule ? 'Editar regra' : 'Nova regra de categoria'}
+      hint="Em qual categoria um app ou site se encaixa"
       onClose={onClose}
       footer={
         <>
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button tone="primary" onClick={submit} disabled={busy || incomplete}>
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? 'Salvando…' : 'Salvar'}
           </Button>
         </>
       }
@@ -300,13 +306,13 @@ function RuleForm({
       <div className="space-y-3.5">
         <FormGrid>
           <SelectField
-            label="Match on"
+            label="Comparar por"
             value={matchType}
             onChange={(value) => setMatchType(value as MatchType)}
             options={MATCH_OPTIONS}
           />
           <SelectField
-            label="Category"
+            label="Categoria"
             value={category}
             onChange={(value) => setCategory(value as Productivity)}
             options={CATEGORY_OPTIONS}
@@ -314,7 +320,7 @@ function RuleForm({
 
           <FullWidth>
             <TextField
-              label="Pattern"
+              label="Padrão"
               value={pattern}
               onChange={setPattern}
               required
@@ -326,23 +332,23 @@ function RuleForm({
           </FullWidth>
 
           <TextField
-            label="Shown as"
+            label="Exibido como"
             value={displayName}
             onChange={setDisplayName}
             required
             maxLength={100}
-            hint="This is the name reports will use"
+            hint="É o nome que os relatórios vão usar"
           />
 
           <TextField
-            label="Priority"
+            label="Prioridade"
             type="number"
             value={priority}
             onChange={setPriority}
             mono
             min={1}
             max={1000}
-            hint="Lower number wins. Default is 100; the general browser rules sit at 200, so a rule for a specific domain beats them."
+            hint="O menor número vence. O padrão é 100; as regras gerais de navegador ficam em 200, então uma regra para um domínio específico vence elas."
           />
         </FormGrid>
 
@@ -367,10 +373,10 @@ function RemoveDialog({
 
   return (
     <ConfirmDialog
-      title={`Delete the rule "${rule.pattern}"?`}
-      intro={`${MATCH_LABEL[rule.matchType]} · ${rule.displayName} · ${rule.category}`}
-      warning="Every row this rule had categorised turns 'unknown' right away — that time drops out of the productivity score. You will be told how many rows once it is done."
-      confirmLabel="Delete"
+      title={`Excluir a regra "${rule.pattern}"?`}
+      intro={`${MATCH_LABEL[rule.matchType]} · ${rule.displayName} · ${CATEGORY_LABEL[rule.category]}`}
+      warning="Todas as linhas que esta regra tinha categorizado viram 'desconhecido' na hora — esse tempo sai da pontuação de produtividade. Ao final, você verá quantas linhas foram afetadas."
+      confirmLabel="Excluir"
       busy={busy}
       error={error}
       onClose={onClose}
@@ -380,8 +386,8 @@ function RemoveDialog({
           // ⭐ সার্ভারের `hint` হুবহু দেখানো হয় — ওখানেই লেখা আছে এরপর কী করতে হবে
           onDone(
             result.orphanedRows === 0
-              ? `Rule deleted. ${result.hint}`
-              : `Rule deleted — ${formatCount(result.orphanedRows)} rows are now unknown. ${result.hint}`,
+              ? `Regra excluída. ${result.hint}`
+              : `Regra excluída — ${formatCount(result.orphanedRows)} ${result.orphanedRows === 1 ? 'linha agora está desconhecida' : 'linhas agora estão desconhecidas'}. ${result.hint}`,
           );
         })
       }
@@ -408,13 +414,13 @@ function RecategorizeDialog({
 
   return (
     <Modal
-      title="Apply rules to past rows"
-      hint="Categories are decided when data arrives, not when it is read"
+      title="Aplicar regras a linhas antigas"
+      hint="As categorias são definidas quando os dados chegam, não quando são lidos"
       onClose={onClose}
       footer={
         <>
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             tone="primary"
@@ -423,40 +429,40 @@ function RecategorizeDialog({
               run(async () => {
                 const result = await recategorize(onlyUnmatched);
                 onDone(
-                  `${formatCount(result.scanned)} rows examined, ${formatCount(result.changed)} changed category.`,
+                  `${formatCount(result.scanned)} ${result.scanned === 1 ? 'linha analisada' : 'linhas analisadas'}, ${formatCount(result.changed)} ${result.changed === 1 ? 'mudou' : 'mudaram'} de categoria.`,
                 );
               })
             }
           >
-            {busy ? 'Please wait…' : 'Run'}
+            {busy ? 'Aguarde…' : 'Executar'}
           </Button>
         </>
       }
     >
       <div className="space-y-3.5">
         <Notice>
-          When a rule changes, <strong>old rows keep the old decision</strong> —
-          the category is stamped on at the moment the data is stored. Skip this
-          and reports will show the new rules while the numbers still follow the
-          old ones.
+          Quando uma regra muda, <strong>as linhas antigas mantêm a decisão antiga</strong> —
+          a categoria é gravada no momento em que os dados são armazenados. Sem
+          isso, os relatórios mostram as regras novas enquanto os números ainda
+          seguem as antigas.
         </Notice>
 
         <fieldset className="space-y-2">
           <legend className="mb-1 text-[12px] font-medium text-ink-2">
-            Which rows to apply to
+            Em quais linhas aplicar
           </legend>
 
           <Choice
             checked={onlyUnmatched}
             onChange={() => setOnlyUnmatched(true)}
-            title="Unknown rows only"
-            body="Fast. This is enough after adding a new rule."
+            title="Só linhas desconhecidas"
+            body="Rápido. Basta isso depois de adicionar uma regra nova."
           />
           <Choice
             checked={!onlyUnmatched}
             onChange={() => setOnlyUnmatched(false)}
-            title="All rows"
-            body="Slower, and the browser waits a few seconds. This is what you need after changing or deleting a rule — otherwise the old decisions stay."
+            title="Todas as linhas"
+            body="Mais lento, e o navegador espera alguns segundos. É o necessário depois de alterar ou excluir uma regra — senão as decisões antigas permanecem."
           />
         </fieldset>
 

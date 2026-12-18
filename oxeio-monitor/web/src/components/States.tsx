@@ -18,7 +18,7 @@ import { ApiError } from '../api/client';
  * ```
  */
 
-export function Loading({ label = 'Loading…' }: { label?: string }) {
+export function Loading({ label = 'Carregando…' }: { label?: string }) {
   return (
     <div
       className="grid place-items-center rounded-xl border border-line bg-surface px-6 py-14 text-sm text-ink-3"
@@ -41,7 +41,7 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
  * ভুলের বাক্স।
  *
  * ⭐ **৪০৩ আলাদা করে দেখানো হয়** — ম্যানেজার owner-only ডেটা চাইলে
- * "সার্ভারে সমস্যা" নয়, "You don't have access" বলা দরকার। আর তখন
+ * "সার্ভারে সমস্যা" নয়, 'Você não tem acesso' বলা দরকার। আর তখন
  * "Retry" বোতামটাও দেখানো হয় না: বারবার চাপলেও অনুমতি আসবে না, শুধু
  * বিভ্রান্তি বাড়ত।
  *
@@ -70,10 +70,10 @@ export function ErrorBox({
   const notFound = status === 404;
 
   const message = forbidden
-    ? "You don't have access"
+    ? 'Você não tem acesso'
     : notFound
-      ? "What you're looking for isn't here"
-      : (error?.message ?? 'Something went wrong');
+      ? 'O que você procura não está aqui'
+      : (error?.message ?? 'Algo deu errado');
 
   return (
     <div
@@ -84,7 +84,7 @@ export function ErrorBox({
 
       {!forbidden && (
         <p className="mt-1 text-xs text-ink-3">
-          If the server can't be reached, try again in a moment.
+          Se o servidor estiver inacessível, tente novamente em instantes.
         </p>
       )}
 
@@ -94,7 +94,7 @@ export function ErrorBox({
           onClick={retry}
           className="mt-3 rounded-md border border-brand/40 bg-surface px-3 py-1.5 text-[13px] font-medium text-brand-ink transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
         >
-          Retry
+          Tentar novamente
         </button>
       )}
     </div>

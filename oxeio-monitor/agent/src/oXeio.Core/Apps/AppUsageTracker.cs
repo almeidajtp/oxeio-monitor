@@ -39,7 +39,8 @@ public sealed record WindowSample
 public sealed class AppUsageTracker(
     TimeSpan? minDuration = null,
     TimeSpan? maxDuration = null,
-    Func<Guid>? newUuid = null)
+    Func<Guid>? newUuid = null,
+    AppAllowlist? allowlist = null)
 {
     /// <summary>
     /// D04 — এর চেয়ে কম সময় সামনে থাকলে রেকর্ডই হয় না।
@@ -58,6 +59,7 @@ public sealed class AppUsageTracker(
     private readonly TimeSpan _min = minDuration ?? DefaultMinDuration;
     private readonly TimeSpan _max = maxDuration ?? DefaultMaxDuration;
     private readonly Func<Guid> _newUuid = newUuid ?? Guid.NewGuid;
+    private readonly AppAllowlist _allowlist = allowlist ?? AppAllowlist.Off;
 
     private WindowSample? _open;
     private DateTimeOffset _openedAt;
@@ -116,6 +118,13 @@ public sealed class AppUsageTracker(
             Close(closed, now);
             return closed;
         }
+
+        // Pilot allowlist — non-allowed windows become one generic "Outros"
+        // sample (no title, no URL) *before* comparing, so consecutive
+        // non-allowed apps merge into a single row and nothing about them is
+        // kept. ⚠️ This also makes `Current` the masked sample, which is what
+        // the capture gate sees (AppAllowlist.AllowsCapture).
+        sample = _allowlist.Mask(sample);
 
         if (_open is null)
         {

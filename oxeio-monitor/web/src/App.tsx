@@ -33,7 +33,7 @@ function Router() {
   if (loading) {
     return (
       <div className="grid min-h-full place-items-center text-sm text-ink-3">
-        Loading…
+        Carregando…
       </div>
     );
   }
@@ -52,17 +52,17 @@ function Router() {
     return (
       <div className="grid min-h-full place-items-center p-6 text-center">
         <div className="max-w-xs">
-          <p className="text-sm font-medium text-ink">Unable to verify your session</p>
+          <p className="text-sm font-medium text-ink">Não foi possível verificar sua sessão</p>
           <p className="mt-2 text-sm text-ink-3">
-            The server could not confirm your session. Try again in a moment;
-            you do not need to re-enter your password unless your session has expired.
+            O servidor não conseguiu confirmar sua sessão. Tente novamente em instantes;
+            não é preciso digitar a senha de novo, a menos que a sessão tenha expirado.
           </p>
           <button
             type="button"
             onClick={() => void refresh()}
             className="mt-4 rounded-md border border-line px-3 py-2 text-sm text-ink-2 hover:bg-surface-2"
           >
-            Try again
+            Tentar novamente
           </button>
         </div>
       </div>

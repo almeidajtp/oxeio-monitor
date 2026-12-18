@@ -42,14 +42,26 @@ public static class CaptureGate
         /// (<see cref="oXeio.Core.Agent.TrackingGate"/>)।
         /// </summary>
         NotEnrolled,
+
+        /// <summary>
+        /// Pilot allowlist — the foreground app is not one of the allowed
+        /// work apps (<see cref="oXeio.Core.Apps.AppAllowlist.AllowsCapture"/>).
+        /// Time is still counted; only the screenshot is skipped.
+        /// </summary>
+        AppNotAllowed,
     }
 
+    /// <param name="appAllowed">
+    /// Result of <see cref="oXeio.Core.Apps.AppAllowlist.AllowsCapture"/> for
+    /// the foreground window. Defaults to <c>true</c> (no allowlist).
+    /// </param>
     public static Verdict Check(
         SegmentState state,
         bool enrolled,
         bool revoked,
         CaptureWindow window,
-        DateTimeOffset fireAt)
+        DateTimeOffset fireAt,
+        bool appAllowed = true)
     {
         ArgumentNullException.ThrowIfNull(window);
 
@@ -68,6 +80,7 @@ public static class CaptureGate
 
         if (state != SegmentState.Active) return Verdict.NotActive;
         if (!window.Allows(fireAt)) return Verdict.OutsideWindow;
+        if (!appAllowed) return Verdict.AppNotAllowed;
 
         return Verdict.Allowed;
     }
@@ -77,6 +90,7 @@ public static class CaptureGate
         bool enrolled,
         bool revoked,
         CaptureWindow window,
-        DateTimeOffset fireAt) =>
-        Check(state, enrolled, revoked, window, fireAt) == Verdict.Allowed;
+        DateTimeOffset fireAt,
+        bool appAllowed = true) =>
+        Check(state, enrolled, revoked, window, fireAt, appAllowed) == Verdict.Allowed;
 }

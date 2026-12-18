@@ -58,9 +58,9 @@ export function VersionBadge() {
 
   const detail = [
     `web #${BUILD} · ${COMMIT}`,
-    api ? `api #${api.build} · ${api.commit}` : 'api version unknown',
-    BUILT_AT ? `built ${BUILT_AT}` : null,
-    mismatch ? 'Web and API are from different builds — redeploy' : null,
+    api ? `api #${api.build} · ${api.commit}` : 'versão da API desconhecida',
+    BUILT_AT ? `compilado em ${BUILT_AT}` : null,
+    mismatch ? 'Web e API são de builds diferentes — faça o redeploy' : null,
   ]
     .filter(Boolean)
     .join('\n');

@@ -44,13 +44,13 @@ export function TeamTable({ cards }: { cards: LiveCard[] }) {
   const columns: Column<LiveCard>[] = [
     {
       key: 'person',
-      header: 'Staff',
+      header: 'Colaborador',
       className: 'min-w-40',
       render: (c) => <PersonCell fullName={c.fullName} empCode={c.empCode} />,
     },
     {
       key: 'today',
-      header: 'Today',
+      header: 'Hoje',
       align: 'right',
       render: (c) => (
         <span className="num font-semibold">
@@ -60,7 +60,7 @@ export function TeamTable({ cards }: { cards: LiveCard[] }) {
     },
     {
       key: 'target',
-      header: 'Target',
+      header: 'Meta',
       align: 'right',
       render: (c) =>
         /*
@@ -82,8 +82,8 @@ export function TeamTable({ cards }: { cards: LiveCard[] }) {
             className="text-ink-3"
             title={
               dayDuty(c) === 'leave'
-                ? 'On approved leave today'
-                : 'Weekly off or holiday'
+                ? 'De licença aprovada hoje'
+                : 'Folga semanal ou feriado'
             }
           >
             —
@@ -126,7 +126,7 @@ export function TeamTable({ cards }: { cards: LiveCard[] }) {
       : []),
     {
       key: 'progress',
-      header: 'Progress',
+      header: 'Progresso',
       className: 'w-40 min-w-32',
       render: (c) => <TodayBar card={c} />,
     },
@@ -200,7 +200,7 @@ function TodayBar({ card }: { card: LiveCard }) {
     return (
       <div
         className="h-1.5 rounded-full bg-line/60"
-        title="Weekly off or holiday — nothing is expected today"
+        title="Folga semanal ou feriado — nada é esperado hoje"
       />
     );
   }
@@ -217,8 +217,8 @@ function TodayBar({ card }: { card: LiveCard }) {
           tone="ok"
           ariaLabel={
             bonus
-              ? `${card.fullName} — worked on a day off, against a normal day`
-              : `${card.fullName} — today's target`
+              ? `${card.fullName} — trabalhou na folga, comparado a um dia normal`
+              : `${card.fullName} — meta de hoje`
           }
         />
       </div>

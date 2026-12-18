@@ -25,7 +25,7 @@ export function TopApps({ usage }: { usage: UsageReport }) {
   if (rows.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-ink-3">
-        No app time counted yet today.
+        Nenhum tempo em apps contabilizado hoje ainda.
       </p>
     );
   }
@@ -52,7 +52,7 @@ export function TopApps({ usage }: { usage: UsageReport }) {
                    দেখানো হয় না — শুধু বলা হয় যে ভেতরে মেশানো।
               */}
               {row.mixed && (
-                <span className="ml-1.5 text-[10.5px] text-ink-3">mixed</span>
+                <span className="ml-1.5 text-[10.5px] text-ink-3">misto</span>
               )}
             </span>
             <span className="num shrink-0 text-[11.5px] text-ink-3">
@@ -75,7 +75,7 @@ export function TopApps({ usage }: { usage: UsageReport }) {
       {other > 0 && (
         <li className="text-[11.5px] text-ink-3">
           <div className="flex items-baseline justify-between gap-3">
-            <span>everything else</span>
+            <span>todo o resto</span>
             <span className="num">{formatDuration(other)}</span>
           </div>
           <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line">

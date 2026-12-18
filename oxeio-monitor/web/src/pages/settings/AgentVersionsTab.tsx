@@ -68,23 +68,23 @@ export function AgentVersionsTab() {
         "Everyone" বাছবেন, তিনি যেন আগেই জানেন।
       */}
       <Notice tone="attention">
-        There is no automatic rollback. If a build turns out to be bad, you
-        can stop it here — but the PCs that already took it have to be fixed by
-        hand. Start with <strong>a few PCs first</strong> and wait a day.
+        Não existe reversão automática. Se uma versão der problema, você pode
+        interrompê-la aqui — mas os PCs que já a receberam precisam ser
+        corrigidos manualmente. Comece com <strong>poucos PCs</strong> e espere um dia.
       </Notice>
 
       <Card
-        title="Agent Versions"
-        hint="Which build each PC is offered, and how widely"
+        title="Versões do agente"
+        hint="Qual versão é oferecida a cada PC, e para quantos"
         padded={false}
-        actions={<Button onClick={() => setPublishing(true)}>Publish</Button>}
+        actions={<Button onClick={() => setPublishing(true)}>Publicar</Button>}
       >
         {loading && <Loading />}
         {error && <ErrorBox error={error} retry={reload} />}
         {!loading && !error && rows.length === 0 && (
           <Empty
-            title="Nothing published yet"
-            hint="Agents keep running on whatever was installed by hand — they just never get offered an update."
+            title="Nada publicado ainda"
+            hint="Os agentes continuam rodando a versão instalada manualmente — só nunca recebem oferta de atualização."
           />
         )}
         {rows.length > 0 && <VersionTable
@@ -137,14 +137,14 @@ function VersionTable({
         columns={[
           {
             key: 'version',
-            header: 'Version',
+            header: 'Versão',
             render: (r) => (
               <span className="num font-semibold">{r.version}</span>
             ),
           },
           {
             key: 'stage',
-            header: 'Given to',
+            header: 'Liberada para',
             render: (r) => (
               <select
                 value={r.rolloutStage}
@@ -183,12 +183,12 @@ function VersionTable({
              *    সেটা সার্ভারের নিয়মে বাঁধা, পর্দার সদিচ্ছায় নয়।
              */
             key: 'pilot',
-            header: 'First to',
+            header: 'Primeiro para',
             render: (r) => (
               <select
                 value={r.pilotDeviceId ?? ''}
                 disabled={busy}
-                title="This PC gets the build no matter what the rollout says"
+                title="Este PC recebe a versão independentemente da etapa de distribuição"
                 onChange={(e) =>
                   run(async () => {
                     await setAgentRollout(
@@ -202,7 +202,7 @@ function VersionTable({
                 className="rounded-md border border-line bg-surface px-2 py-1 text-[12.5px]"
               >
                 {/* ⚠️ খালি ঘরটা "কেউ নয়" — ফাঁকা দেখতে যেন প্রশ্ন না জাগে */}
-                <option value="">Nobody</option>
+                <option value="">Ninguém</option>
                 {devices.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.employee?.fullName ?? d.hostname}
@@ -213,13 +213,13 @@ function VersionTable({
           },
           {
             key: 'devices',
-            header: 'PCs on it',
+            header: 'PCs nesta versão',
             align: 'right',
             render: (r) => <span className="num">{r.devicesOn}</span>,
           },
           {
             key: 'size',
-            header: 'Size',
+            header: 'Tamanho',
             align: 'right',
             render: (r) =>
               /*
@@ -227,7 +227,7 @@ function VersionTable({
                    ৪০৪ পেত আর owner জানতেনই না। তাই এটা লাল করে বলা।
               */
               r.fileMissing ? (
-                <Chip tone="attention">MSI missing</Chip>
+                <Chip tone="attention">MSI ausente</Chip>
               ) : (
                 <span className="num text-ink-3">
                   {formatBytes(r.sizeBytes)}
@@ -256,13 +256,13 @@ function VersionTable({
                   download
                   className="rounded-md border border-line px-2 py-1 text-[12px] text-ink-2 transition hover:border-brand hover:text-ink"
                 >
-                  Download MSI
+                  Baixar MSI
                 </a>
               ),
           },
           {
             key: 'released',
-            header: 'Published',
+            header: 'Publicada em',
             render: (r) => (
               <span className="num text-ink-3">
                 {formatDateTime(r.releasedAt)}
@@ -273,7 +273,7 @@ function VersionTable({
             key: 'notes',
             header: '',
             render: (r) =>
-              r.isMandatory ? <Chip tone="pending">Mandatory</Chip> : null,
+              r.isMandatory ? <Chip tone="pending">Obrigatória</Chip> : null,
           },
         ]}
       />
@@ -304,12 +304,12 @@ function PublishDialog({
 
   return (
     <Modal
-      title="Publish an agent version"
+      title="Publicar uma versão do agente"
       onClose={onClose}
       footer={
         <div className="flex justify-end gap-2">
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             tone="primary"
@@ -326,7 +326,7 @@ function PublishDialog({
               })
             }
           >
-            Publish
+            Publicar
           </Button>
         </div>
       }
@@ -334,25 +334,25 @@ function PublishDialog({
       <ServerError error={error} />
 
       <Notice>
-        Copy the built <code>oXeioAgent.msi</code> into the server&apos;s
-        storage folder first — this only records where it is. The checksum is
-        read from the file itself.
+        Copie primeiro o <code>oXeioAgent.msi</code> gerado para a pasta de
+        armazenamento do servidor — aqui só se registra onde ele está. O checksum
+        é lido do próprio arquivo.
       </Notice>
 
       <FormGrid>
         <TextField
-          label="Version"
+          label="Versão"
           value={version}
           onChange={setVersion}
           placeholder="0.2.0"
-          hint="Must be newer than the last one, or no agent would be offered it"
+          hint="Precisa ser mais nova que a última, senão nenhum agente a receberá"
           mono
           required
           autoFocus
         />
 
         <SelectField
-          label="Give it to"
+          label="Liberar para"
           value={stage}
           onChange={(v) => setStage(v as RolloutStage)}
           options={[
@@ -360,15 +360,15 @@ function PublishDialog({
             { value: 'partial', label: STAGE_LABEL.partial },
             { value: 'all', label: STAGE_LABEL.all },
           ]}
-          hint="Start small — a bad build cannot be rolled back automatically"
+          hint="Comece pequeno — uma versão com problema não pode ser revertida automaticamente"
         />
 
         <FullWidth>
           <TextField
-            label="Path on the server"
+            label="Caminho no servidor"
             value={msiPath}
             onChange={setMsiPath}
-            hint="Inside the storage folder, e.g. updates/oXeioAgent-0.2.0.msi"
+            hint="Dentro da pasta de armazenamento, ex.: updates/oXeioAgent-0.2.0.msi"
             mono
             required
           />
@@ -376,10 +376,10 @@ function PublishDialog({
 
         <FullWidth>
           <TextAreaField
-            label="What changed"
+            label="O que mudou"
             value={notes}
             onChange={setNotes}
-            hint="Optional — but a month later this is the only record of why"
+            hint="Opcional — mas daqui a um mês este será o único registro do motivo"
           />
         </FullWidth>
       </FormGrid>

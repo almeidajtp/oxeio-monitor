@@ -33,7 +33,7 @@ export function ChangePasswordPage() {
       await refresh();
     } catch (err) {
       // ⚠️ `err.message` সার্ভারের বার্তা — এখনো বাংলায় আসে, সেভাবেই যায়
-      setError(err instanceof ApiError ? err.message : "Couldn't change it");
+      setError(err instanceof ApiError ? err.message : 'Não foi possível alterar a senha');
       setBusy(false);
     }
   }
@@ -50,10 +50,10 @@ export function ChangePasswordPage() {
           className="space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm"
         >
           <div>
-            <h1 className="text-lg font-semibold">Change your password</h1>
+            <h1 className="text-lg font-semibold">Altere sua senha</h1>
             <p className="mt-1 text-sm text-ink-3">
-              {user?.email} — the password has to be changed on first sign-in.
-              Nothing else can be done until then.
+              {user?.email} — a senha precisa ser alterada no primeiro acesso.
+              Nada mais pode ser feito até lá.
             </p>
           </div>
 
@@ -61,7 +61,7 @@ export function ChangePasswordPage() {
 
           <Field
             id="current"
-            label="Current password"
+            label="Senha atual"
             type="password"
             autoComplete="current-password"
             required
@@ -72,19 +72,19 @@ export function ChangePasswordPage() {
 
           <Field
             id="next"
-            label="New password"
+            label="Nova senha"
             type="password"
             autoComplete="new-password"
             required
             minLength={MIN_LENGTH}
             value={next}
             onChange={(e) => setNext(e.target.value)}
-            hint={`At least ${MIN_LENGTH} characters, and not the old one`}
+            hint={`Pelo menos ${MIN_LENGTH} caracteres, diferente da anterior`}
           />
 
           <Field
             id="confirm"
-            label="New password again"
+            label="Confirme a nova senha"
             type="password"
             autoComplete="new-password"
             required
@@ -92,10 +92,10 @@ export function ChangePasswordPage() {
             onChange={(e) => setConfirm(e.target.value)}
           />
 
-          {mismatch && <ErrorNote>The two passwords don't match</ErrorNote>}
+          {mismatch && <ErrorNote>As senhas não coincidem</ErrorNote>}
 
           <SubmitButton busy={busy} disabled={mismatch}>
-            Change password
+            Alterar senha
           </SubmitButton>
 
           <button
@@ -103,7 +103,7 @@ export function ChangePasswordPage() {
             onClick={() => void signOut()}
             className="w-full text-center text-xs text-ink-3 underline-offset-2 hover:underline"
           >
-            Sign out
+            Sair
           </button>
         </form>
       </div>

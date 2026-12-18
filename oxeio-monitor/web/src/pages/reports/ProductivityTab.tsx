@@ -43,13 +43,13 @@ export function ProductivityTab({
     [from, to, employeeId, limit],
   );
 
-  if (loading && !data) return <Loading label="Loading app and site usage…" />;
+  if (loading && !data) return <Loading label="Carregando uso de apps e sites…" />;
   if (error) return <ErrorBox error={error} retry={reload} />;
   if (!data || (data.top.length === 0 && data.byEmployee.length === 0)) {
     return (
       <Empty
-        title="No app or site usage in this range"
-        hint="While the agent runs, working time is collected on its own. In a new office it is normal for this page to stay empty for the first few days."
+        title="Nenhum uso de apps ou sites neste período"
+        hint="Enquanto o agente está rodando, o tempo de trabalho é coletado automaticamente. Em um escritório novo, é normal esta página ficar vazia nos primeiros dias."
       />
     );
   }
@@ -72,14 +72,14 @@ export function ProductivityTab({
     },
     {
       key: 'kind',
-      header: 'Type',
+      header: 'Tipo',
       render: (item) => (
         <Pill muted>{item.kind === 'site' ? 'Site' : 'App'}</Pill>
       ),
     },
     {
       key: 'category',
-      header: 'Category',
+      header: 'Categoria',
       render: (item) => (
         <Pill muted={item.category === 'uncategorized'}>
           {CATEGORY_LABEL[item.category]}
@@ -88,13 +88,13 @@ export function ProductivityTab({
     },
     {
       key: 'hours',
-      header: 'Time',
+      header: 'Tempo',
       align: 'right',
       render: (item) => <Hours hours={item.hours} />,
     },
     {
       key: 'share',
-      header: 'Share',
+      header: 'Participação',
       align: 'right',
       className: 'w-32',
       render: (item) => (
@@ -103,7 +103,7 @@ export function ProductivityTab({
             value={item.sharePct}
             max={100}
             className="w-16"
-            ariaLabel="Share"
+            ariaLabel="Participação"
           />
           <span className="num w-11 text-right text-ink-2">
             {formatPct(item.sharePct)}
@@ -116,14 +116,14 @@ export function ProductivityTab({
   const employeeColumns: Column<ProductivityEmployeeRow>[] = [
     {
       key: 'person',
-      header: 'Staff',
+      header: 'Colaborador',
       render: (row) => (
         <PersonCell fullName={row.fullName} empCode={row.empCode} />
       ),
     },
     {
       key: 'productive',
-      header: 'Productive',
+      header: 'Produtivo',
       align: 'right',
       render: (row) => (
         <Hours hours={row.productiveHours} className="font-semibold" />
@@ -131,32 +131,32 @@ export function ProductivityTab({
     },
     {
       key: 'neutral',
-      header: 'Neutral',
+      header: 'Neutro',
       align: 'right',
       render: (row) => <Hours hours={row.neutralHours} />,
     },
     {
       key: 'unproductive',
-      header: 'Unproductive',
+      header: 'Improdutivo',
       align: 'right',
       render: (row) => <Hours hours={row.unproductiveHours} />,
     },
     {
       // ⚠️ ধূসর — এগুলো এখনো কোনো নিয়মে পড়েনি, খারাপ কিছু নয়
       key: 'uncategorized',
-      header: 'Uncategorized',
+      header: 'Sem categoria',
       align: 'right',
       render: (row) => <Hours hours={row.uncategorizedHours} tone="muted" />,
     },
     {
       key: 'tracked',
-      header: 'Total tracked',
+      header: 'Total monitorado',
       align: 'right',
       render: (row) => <Hours hours={row.trackedHours} tone="muted" />,
     },
     {
       key: 'share',
-      header: 'Productive share',
+      header: '% produtivo',
       align: 'right',
       className: 'w-32',
       render: (row) => (
@@ -165,7 +165,7 @@ export function ProductivityTab({
             value={row.productiveSharePct}
             max={100}
             className="w-16"
-            ariaLabel="Productive share"
+            ariaLabel="Percentual produtivo"
           />
           <span className="num w-11 text-right">
             {formatPct(row.productiveSharePct)}
@@ -178,14 +178,14 @@ export function ProductivityTab({
   return (
     <>
       <StatRow>
-        <Stat label="Total tracked" value={<Hours hours={data.totalTrackedHours} />} />
+        <Stat label="Total monitorado" value={<Hours hours={data.totalTrackedHours} />} />
         <Stat
-          label="Uncategorized"
+          label="Sem categoria"
           value={<Hours hours={data.uncategorizedHours} />}
           tone="muted"
         />
         <Stat
-          label="Uncategorized share"
+          label="% sem categoria"
           value={formatPct(
             data.totalTrackedHours > 0
               ? (data.uncategorizedHours / data.totalTrackedHours) * 100
@@ -197,13 +197,13 @@ export function ProductivityTab({
 
       <div className="mt-4 space-y-4">
         <Card
-          title="Top Apps and Sites"
-          hint="Sites show the domain only — the full address is never stored"
+          title="Principais apps e sites"
+          hint="Sites mostram só o domínio — o endereço completo nunca é armazenado"
           padded={false}
         >
           {data.top.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-ink-3">
-              No apps or sites were recorded in this range.
+              Nenhum app ou site foi registrado neste período.
             </p>
           ) : (
             <Table
@@ -215,10 +215,10 @@ export function ProductivityTab({
           )}
         </Card>
 
-        <Card title="By Staff" padded={false}>
+        <Card title="Por colaborador" padded={false}>
           {data.byEmployee.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-ink-3">
-              No usage was recorded for anyone in this range.
+              Nenhum uso foi registrado para ninguém neste período.
             </p>
           ) : (
             <Table
@@ -238,10 +238,10 @@ export function ProductivityTab({
            হুবহু মিলবে না, সেটা ভুল নয়।
       */}
       <Caveat>
-        Productive share = productive ÷ total tracked time, and the denominator
-        includes uncategorized time too. The more category rules there are, the
-        higher this number climbs — so do not be surprised if it does not match
-        the dashboard's daily score exactly.
+        % produtivo = tempo produtivo ÷ tempo total monitorado, e o denominador
+        inclui também o tempo sem categoria. Quanto mais regras de categoria
+        existirem, mais esse número sobe — por isso não estranhe se ele não
+        bater exatamente com a pontuação diária do painel.
       </Caveat>
 
       <MetaNote meta={data.meta} />

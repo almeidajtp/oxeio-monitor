@@ -24,10 +24,10 @@ const TOP_LIMIT = 10;
 
 /** ⚠️ শব্দগুলো D07-এর `ScoreCard`-এর ব্রেকডাউনের সাথে হুবহু এক রাখতে হবে */
 const CAT_LABEL: Record<Productivity | 'unknown', string> = {
-  productive: 'Productive',
-  neutral: 'Neutral',
-  unproductive: 'Unproductive',
-  unknown: 'Uncategorised',
+  productive: 'Produtivo',
+  neutral: 'Neutro',
+  unproductive: 'Improdutivo',
+  unknown: 'Sem categoria',
 };
 
 /**
@@ -71,8 +71,8 @@ export function TopUsage({
   return (
     <section>
       <SectionHead
-        title="Most used"
-        hint={`Top ${TOP_LIMIT} for this day`}
+        title="Mais usados"
+        hint={`Top ${TOP_LIMIT} do dia`}
       />
 
       {loading && !data ? (
@@ -81,17 +81,17 @@ export function TopUsage({
         <ErrorBox error={error} retry={reload} />
       ) : !data || nothing ? (
         <Empty
-          title="No app or site records on this day"
-          hint="The agent reports the foreground app once per slot. Nothing at all means either the PC or the agent wasn't running."
+          title="Nenhum registro de app ou site neste dia"
+          hint="O agente informa o app em primeiro plano uma vez por intervalo. Se não há nada, o computador ou o agente não estava rodando."
         />
       ) : (
         <>
           <div className="grid gap-3 lg:grid-cols-2">
             <UsagePanel
-              title="Top Apps"
-              hint="By process name"
+              title="Apps mais usados"
+              hint="Por nome do processo"
               report={data.apps}
-              emptyText="No app rows on this day"
+              emptyText="Nenhum app registrado neste dia"
               unitLabel="app"
             />
             {/*
@@ -99,11 +99,11 @@ export function TopUsage({
                  হচ্ছে তার জানার অধিকার আছে যে পুরো URL কোথাও জমা হয় না।
             */}
             <UsagePanel
-              title="Top Sites"
-              hint="Domains only — full URLs are never stored"
+              title="Sites mais acessados"
+              hint="Só domínios — URLs completas nunca são armazenadas"
               report={data.sites}
-              emptyText="No browser time found"
-              unitLabel="domain"
+              emptyText="Nenhum tempo de navegador encontrado"
+              unitLabel="domínio"
             />
           </div>
           <Caveat>{data.caveat}</Caveat>
@@ -145,7 +145,7 @@ function UsagePanel({
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line pt-2.5 text-[11.5px] text-ink-3">
         <span>
           <span className="num">{formatCount(report.distinctKeys)}</span>{' '}
-          {report.distinctKeys === 1 ? unitLabel : `${unitLabel}s`} in total ·{' '}
+          {report.distinctKeys === 1 ? unitLabel : `${unitLabel}s`} no total ·{' '}
           <Duration seconds={report.totalSec} tone="muted" />
         </span>
         {/*
@@ -154,7 +154,7 @@ function UsagePanel({
         */}
         {report.otherSec > 0 && (
           <span>
-            Outside this list{' '}
+            Fora desta lista{' '}
             <Duration seconds={report.otherSec} tone="muted" />
           </span>
         )}
@@ -169,7 +169,7 @@ function UsageRow({ row }: { row: UsageTally }) {
   return (
     <div
       className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-x-2.5"
-      title={`${row.label} · ${CAT_LABEL[cat]} · ${formatPct(row.sharePct, 1)} of time · ${formatCount(row.records)} rows`}
+      title={`${row.label} · ${CAT_LABEL[cat]} · ${formatPct(row.sharePct, 1)} do tempo · ${formatCount(row.records)} ${row.records === 1 ? 'registro' : 'registros'}`}
     >
       <span
         aria-hidden
@@ -188,7 +188,7 @@ function UsageRow({ row }: { row: UsageTally }) {
           */}
           {row.mixed && (
             <span className="flex-none rounded border border-line px-1 text-[10px] text-ink-3">
-              Mixed
+              Misto
             </span>
           )}
         </div>

@@ -91,11 +91,11 @@ export function GalleryPage() {
 
   return (
     <Page
-      title="Screenshots"
+      title="Capturas de tela"
       subtitle={
         data
           ? `${formatDate(data.date)} · ${formatCount(data.total)} ${
-              data.total === 1 ? 'image' : 'images'
+              data.total === 1 ? 'imagem' : 'imagens'
             }`
           : formatDate(date)
       }
@@ -107,16 +107,16 @@ export function GalleryPage() {
               onChange={changeEmployee}
               // ⚠️ `label`/`allLabel` স্পষ্ট করে দেওয়া — কম্পোনেন্টের ডিফল্ট
               //    দুটো এখনো বাংলা, আর সেগুলো অন্য মালিকের ফাইলে
-              label="Staff"
+              label="Colaborador"
               allowAll
-              allLabel="Everyone"
+              allLabel="Todos"
               // ⚠️ চলে যাওয়া কর্মীর পুরোনো দিনও দেখতে হয় — নইলে তার
               //    স্ক্রিনশট থাকা সত্ত্বেও নামটাই বাছা যেত না
               includeInactive
             />
           )}
           <DatePicker
-            label="Date"
+            label="Data"
             value={date}
             onChange={changeDate}
             withArrows
@@ -127,18 +127,18 @@ export function GalleryPage() {
       <AuditNote isEmployee={isEmployee} />
 
       {loading && !data ? (
-        <Loading label="Loading screenshots…" />
+        <Loading label="Carregando capturas de tela…" />
       ) : error ? (
         <ErrorBox error={error} retry={reload} />
       ) : items.length === 0 ? (
         <Empty
-          title="No screenshots on this day"
+          title="Nenhuma captura de tela neste dia"
           hint={
             <>
-              Screenshots are taken only while someone is <b>working</b> — if
-              a person stayed idle all day, or the agent was down, the day
-              stays empty. On a weekly off or a holiday that is exactly what
-              you should see. Try another date.
+              As capturas de tela só são feitas enquanto a pessoa está <b>trabalhando</b> —
+              se ela ficou ociosa o dia todo, ou o agente estava fora do ar, o dia
+              fica vazio. Em folgas ou feriados, é exatamente isso que você
+              deve ver. Tente outra data.
             </>
           }
         />
@@ -192,11 +192,11 @@ function AuditNote({ isEmployee }: { isEmployee: boolean }) {
     <p className="mb-3 rounded-lg border border-brand/30 bg-brand-bg px-3.5 py-2.5 text-xs text-ink-2">
       {/* ⚠️ বাক্যটা হুবহু এই — "Opening a screenshot is recorded in the audit
           log." <b> শুধু জোর দেয়, লেখাটা ভাঙে না */}
-      Opening a screenshot is <b>recorded in the audit log</b> — who opened
-      it, when, and whose screen it was.{' '}
+      Abrir uma captura de tela fica <b>registrado no log de auditoria</b> — quem
+      abriu, quando e de quem era a tela.{' '}
       {isEmployee
-        ? 'You can only see your own screenshots.'
-        : 'Even opening this page writes a row.'}
+        ? 'Você só pode ver as suas próprias capturas de tela.'
+        : 'Até abrir esta página gera um registro.'}
     </p>
   );
 }
@@ -214,18 +214,18 @@ function Pager({
     <Card padded={false}>
       <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
         <Button onClick={() => onChange(page - 1)} disabled={page <= 1}>
-          ◀ Previous
+          ◀ Anterior
         </Button>
         <Button
           onClick={() => onChange(page + 1)}
           disabled={page >= totalPages}
         >
-          Next ▶
+          Próxima ▶
         </Button>
         {/* ⚠️ `.num` শুধু সংখ্যার উপরে, শব্দের উপরে নয় — ওটা tabular-nums
             আনার জন্য, আর মনো ফন্টে গোটা বাক্য বসালে পট্টিটা বেঢপ দেখাত */}
         <span className="ml-auto text-xs text-ink-3">
-          Page <span className="num">{formatCount(page)}</span> /{' '}
+          Página <span className="num">{formatCount(page)}</span> /{' '}
           <span className="num">{formatCount(totalPages)}</span>
         </span>
       </div>

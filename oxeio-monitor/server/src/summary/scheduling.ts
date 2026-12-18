@@ -1,3 +1,4 @@
+import { WORK_TZ } from '../agent/util/dhaka-time';
 /**
  * তিনটে শিডিউলড জবের (K06 · K05 · K01) সাধারণ রক্ষাকবচ।
  *
@@ -22,7 +23,7 @@ export const SCHEDULING_ENABLED = process.env.NODE_ENV !== 'test';
  * সন্ধ্যা ৬:১৫ হতো, অর্থাৎ দিন-ক্লোজ জব দিনের মাঝখানে চলে গিয়ে অসম্পূর্ণ
  * দিনকে "চূড়ান্ত" বলে দাগিয়ে দিত।
  */
-export const JOB_TIMEZONE = 'Asia/Dhaka';
+export const JOB_TIMEZONE = WORK_TZ;
 
 /** একটা জব এক সময়ে একবারই — একই প্রসেসের ভেতরে। */
 export class RunLock {

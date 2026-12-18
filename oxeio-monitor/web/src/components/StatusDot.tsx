@@ -24,16 +24,16 @@ import type { LiveStatus } from '../api/dashboard';
  *    চুপচাপ), চাকরি ছেড়ে যাওয়া নয়। ওটা `EmployeePicker`-এ "Inactive"।
  */
 export const STATUS_LABEL: Record<LiveStatus, string> = {
-  active: 'Working',
-  idle: 'Idle',
+  active: 'Trabalhando',
+  idle: 'Ocioso',
   offline: 'Offline',
 };
 
 /** টুলটিপে "কেন এই রঙ" — ব্যবহারকারী অনুমান করতে বাধ্য হবে না */
 const STATUS_HINT: Record<LiveStatus, string> = {
-  active: 'Was active in the last segment',
-  idle: 'Agent is running, but nothing recent',
-  offline: 'No response for over 90 seconds — PC off, asleep, or no internet',
+  active: 'Esteve ativo no último segmento',
+  idle: 'O agente está rodando, mas sem atividade recente',
+  offline: 'Sem resposta há mais de 90 segundos — PC desligado, em suspensão ou sem internet',
 };
 
 const DOT_CLASS: Record<LiveStatus, string> = {

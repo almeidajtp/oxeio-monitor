@@ -86,7 +86,7 @@ export function MyDataPage() {
 
   return (
     <Page
-      title="My data"
+      title="Meus dados"
       subtitle={
         summary.data
           ? `${summary.data.employee.fullName} · ${summary.data.employee.empCode}`
@@ -95,8 +95,8 @@ export function MyDataPage() {
     >
       {!linked && (
         <Empty
-          title="This account has no hours of its own"
-          hint="Owner and manager accounts are not linked to a staff record, so there is nothing personal to show here. Staff see their own hours on this page."
+          title="Esta conta não tem horas próprias"
+          hint="Contas de Administrador e Gestor não estão vinculadas a um colaborador, então não há dados pessoais para mostrar aqui. Os colaboradores veem as próprias horas nesta página."
         />
       )}
 
@@ -109,16 +109,16 @@ export function MyDataPage() {
         <div className="space-y-4">
           <StatRow>
             <Stat
-              label="Today"
+              label="Hoje"
               value={<Duration seconds={p.todayActiveSec} />}
             />
             <Stat
-              label="This month"
+              label="Este mês"
               value={<Duration seconds={p.monthActiveSec} />}
               unit={`/ ${p.monthlyTargetHours}h`}
             />
             <Stat
-              label="Last 7 days"
+              label="Últimos 7 dias"
               value={<Duration seconds={p.week7ActiveSec} />}
             />
             {/*
@@ -133,16 +133,16 @@ export function MyDataPage() {
             */}
             {p.observed ? (
               <Stat
-                label={p.paceSec < 0 ? 'Behind' : 'Ahead'}
+                label={p.paceSec < 0 ? 'Atrasado' : 'Adiantado'}
                 value={formatSignedDuration(p.paceSec)}
                 tone={p.paceSec < 0 ? 'attention' : 'counted'}
               />
             ) : (
               <Stat
-                label="Pace"
-                value="Not observed yet"
+                label="Ritmo"
+                value="Ainda sem dados"
                 tone="muted"
-                sub="no finished workday counted for you yet"
+                sub="nenhum dia de trabalho concluído foi contabilizado ainda"
               />
             )}
           </StatRow>
@@ -157,8 +157,8 @@ export function MyDataPage() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card
-              title="Where You Are"
-              hint="The same numbers your tray icon shows"
+              title="Onde você está"
+              hint="Os mesmos números do ícone na bandeja do sistema"
             >
               <div className="flex flex-wrap items-center gap-6">
                 <div className="flex items-center gap-3">
@@ -166,12 +166,12 @@ export function MyDataPage() {
                     value={p.monthActiveSec}
                     max={p.monthlyTargetHours * 3600}
                     size={64}
-                    ariaLabel="This month"
+                    ariaLabel="Este mês"
                   />
                   <div className="text-[13px]">
-                    <div className="font-medium">This month</div>
+                    <div className="font-medium">Este mês</div>
                     <div className="text-ink-3">
-                      <Duration seconds={p.monthActiveSec} /> of{' '}
+                      <Duration seconds={p.monthActiveSec} /> de{' '}
                       {p.monthlyTargetHours}h
                     </div>
                   </div>
@@ -185,19 +185,19 @@ export function MyDataPage() {
                   */}
                   {p.dailyTargetSec > 0 ? (
                     <Line
-                      label="Today"
+                      label="Hoje"
                       value={p.todayActiveSec}
                       max={p.dailyTargetSec}
                     />
                   ) : (
                     <p className="text-[13px] text-ink-2">
-                      Today is a day off — nothing is expected. Anything you do
-                      work still counts.
+                      Hoje é folga — nada é esperado. Mesmo assim, tudo o que
+                      você trabalhar conta.
                     </p>
                   )}
 
                   <Line
-                    label="Last 7 days"
+                    label="Últimos 7 dias"
                     value={p.week7ActiveSec}
                     max={p.week7TargetSec}
                   />
@@ -222,12 +222,12 @@ export function MyDataPage() {
             {deposit.data &&
               (deposit.data.totalPaisa > 0 || deposit.data.settlement) && (
                 <Card
-                  title="Security Deposit"
+                  title="Caução"
                   hint={
                     deposit.data.settlement
-                      ? 'Settled — this is the record'
-                      : `Held from your salary · ${deposit.data.months.length} ${
-                          deposit.data.months.length === 1 ? 'month' : 'months'
+                      ? 'Quitado — este é o registro'
+                      : `Retido do seu salário · ${deposit.data.months.length} ${
+                          deposit.data.months.length === 1 ? 'mês' : 'meses'
                         }`
                   }
                 >
@@ -240,16 +240,16 @@ export function MyDataPage() {
                   {deposit.data.settlement ? (
                     <p className="mt-1 text-[13px] text-ink-2">
                       {deposit.data.settlement.outcome === 'refunded'
-                        ? 'Refunded to you'
-                        : 'Not refunded — the notice period was short'}
+                        ? 'Devolvido a você'
+                        : 'Não devolvido — o aviso prévio foi curto'}
                       {deposit.data.settlement.note &&
                         ` · ${deposit.data.settlement.note}`}
                     </p>
                   ) : (
                     <p className="mt-1 text-[13px] text-ink-2">
-                      This is your money, held back each month. You get all of
-                      it when you leave, as long as you give at least{' '}
-                      {deposit.data.noticeDays} days&apos; notice.
+                      Este dinheiro é seu, retido todo mês. Você recebe tudo de
+                      volta ao sair, desde que dê pelo menos{' '}
+                      {deposit.data.noticeDays} dias de aviso prévio.
                     </p>
                   )}
 
@@ -274,26 +274,26 @@ export function MyDataPage() {
                 </Card>
               )}
 
-            <Card title="What Is Recorded" hint="And for how long">
+            <Card title="O que é registrado" hint="E por quanto tempo">
               <dl className="space-y-2.5 text-[13px]">
-                <Row term="Screenshots">
-                  Kept {summary.data.screenshotRetentionDays} days, then deleted
-                  automatically —{' '}
+                <Row term="Capturas de tela">
+                  Mantidas por {summary.data.screenshotRetentionDays} dias e depois excluídas
+                  automaticamente —{' '}
                   <Link to="/screenshots" className="underline">
-                    see yours
+                    ver as suas
                   </Link>
                 </Row>
-                <Row term="Working hours">
-                  Active time only. Idle and locked time is recorded but never
-                  counted as work.
+                <Row term="Horas trabalhadas">
+                  Só tempo ativo. Tempo ocioso e de tela bloqueada é registrado, mas
+                  nunca contabilizado como trabalho.
                 </Row>
-                <Row term="Policy signed">
+                <Row term="Política assinada">
                   {summary.data.policySignedAt
                     ? formatDate(summary.data.policySignedAt)
-                    : 'Not recorded yet'}
+                    : 'Ainda não registrada'}
                 </Row>
                 {summary.data.employee.joinedOn && (
-                  <Row term="Joined">
+                  <Row term="Admissão">
                     {formatDate(summary.data.employee.joinedOn)}
                   </Row>
                 )}
@@ -306,13 +306,13 @@ export function MyDataPage() {
       {linked && (
         <div className="mt-4 space-y-4">
           <Card
-            title="Day by Day"
-            hint="Last 30 days · days off and empty days are shown too"
+            title="Dia a dia"
+            hint="Últimos 30 dias · folgas e dias vazios também aparecem"
             padded={false}
           >
             {days.loading && <Loading />}
             {days.error && <ErrorBox error={days.error} retry={days.reload} />}
-            {days.data?.length === 0 && <Empty title="Nothing recorded yet" />}
+            {days.data?.length === 0 && <Empty title="Nada registrado ainda" />}
             {days.data && days.data.length > 0 && (
               <DayTable rows={days.data} monthCreditedSec={p?.monthCreditedSec} />
             )}
@@ -396,7 +396,7 @@ function DayTable({ rows, monthCreditedSec }: {
       columns={[
         {
           key: 'date',
-          header: 'Date',
+          header: 'Data',
           render: (r) => (
             <span className="num">
               {formatDateShort(r.workDate)}{' '}
@@ -406,7 +406,7 @@ function DayTable({ rows, monthCreditedSec }: {
         },
         {
           key: 'worked',
-          header: 'Worked',
+          header: 'Trabalhado',
           align: 'right',
           render: (r) => (
             <Duration
@@ -417,7 +417,7 @@ function DayTable({ rows, monthCreditedSec }: {
         },
         {
           key: 'adjust',
-          header: 'Correction',
+          header: 'Ajuste',
           align: 'right',
           render: (r) =>
             // ⚠️ শূন্য হলে ড্যাশ — `+0:00` লিখলে প্রতিটা সারিতে মনে হতো
@@ -432,7 +432,7 @@ function DayTable({ rows, monthCreditedSec }: {
         },
         {
           key: 'credited',
-          header: 'Counted',
+          header: 'Contabilizado',
           align: 'right',
           render: (r) => <Duration seconds={r.creditedSec} />,
         },
@@ -441,23 +441,23 @@ function DayTable({ rows, monthCreditedSec }: {
           header: '',
           render: (r) =>
             r.isOffDay ? (
-              <span className="text-[11.5px] text-ink-3">Day off</span>
+              <span className="text-[11.5px] text-ink-3">Folga</span>
             ) : null,
         },
       ]}
       footer={
         <tr>
           <td className="px-3 py-2 text-[12.5px] text-ink-3">
-            This month so far
+            Este mês até agora
             {/* ⚠️ কোন কলামের যোগফল সেটা লেখা থাকে — নইলে পাঠক
                 "Worked"-এর যোগফল ভেবে মেলাতে বসতেন (G162) */}
-            <span className="text-ink-3/70"> · counted</span>
+            <span className="text-ink-3/70"> · contabilizado</span>
           </td>
           <td colSpan={3} className="px-3 py-2 text-right">
             {monthCreditedSec === undefined ? (
               <span
                 className="text-ink-3"
-                title="Could not load this month's total"
+                title="Não foi possível carregar o total deste mês"
               >
                 —
               </span>

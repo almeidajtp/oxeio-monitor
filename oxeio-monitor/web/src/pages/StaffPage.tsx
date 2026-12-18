@@ -36,7 +36,7 @@ export function StaffPage() {
   const columns: Column<LiveCard>[] = [
     {
       key: 'person',
-      header: 'Staff',
+      header: 'Colaborador',
       className: 'min-w-44',
       render: (c) => (
         <PersonCell
@@ -53,7 +53,7 @@ export function StaffPage() {
     },
     {
       key: 'today',
-      header: 'Today',
+      header: 'Hoje',
       align: 'right',
       render: (c) => (
         <span className="num font-semibold">
@@ -63,7 +63,7 @@ export function StaffPage() {
     },
     {
       key: 'month',
-      header: 'This month',
+      header: 'Este mês',
       align: 'right',
       render: (c) => (
         <span className="num text-ink-2">
@@ -76,7 +76,7 @@ export function StaffPage() {
     },
     {
       key: 'seen',
-      header: 'Agent last spoke',
+      header: 'Último contato do agente',
       align: 'right',
       /*
         ⭐ এই কলামটাই এই পাতার একমাত্র জিনিস যা বোর্ডে নেই — বোর্ডে
@@ -92,7 +92,7 @@ export function StaffPage() {
             {formatTime(c.lastHeartbeatAt)}
           </span>
         ) : (
-          <span className="text-ink-3" title="This agent has never checked in">
+          <span className="text-ink-3" title="Este agente nunca se conectou">
             —
           </span>
         ),
@@ -101,21 +101,21 @@ export function StaffPage() {
 
   return (
     <Page
-      title="Staff"
+      title="Equipe"
       subtitle={
         board.data
-          ? `${cards.length} active · updated every 30 seconds`
-          : 'Everyone on the board'
+          ? `${cards.length} ${cards.length === 1 ? 'ativo' : 'ativos'} · atualizado a cada 30 segundos`
+          : 'Todos do painel'
       }
     >
       {board.loading && !board.data ? (
-        <Loading label="Loading staff…" />
+        <Loading label="Carregando equipe…" />
       ) : !board.data ? (
         <ErrorBox error={board.error} retry={board.reload} />
       ) : cards.length === 0 ? (
         <Empty
-          title="No active staff yet"
-          hint="Add people in Settings → Staff, then install the agent on their PC."
+          title="Nenhum colaborador ativo ainda"
+          hint="Adicione pessoas em Configurações → Equipe e depois instale o agente no computador delas."
         />
       ) : (
         <Table

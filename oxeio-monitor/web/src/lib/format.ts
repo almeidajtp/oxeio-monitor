@@ -16,23 +16,26 @@
  * ⭐ Asia/Dhaka = UTC+06:00, কোনো DST নেই — সার্ভারের `dhaka-time.ts`-এর
  * ঠিক একই ধ্রুবক। দুই জায়গায় দুটো সংখ্যা থাকলে একদিন একটা বদলাত।
  */
-const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
+/** Work timezone: Brasília (UTC-03:00, no DST since 2019). Must match WORK_TZ_OFFSET_MIN on the server. */
+export const WORK_TZ_OFFSET_MIN = -180;
+export const WORK_TZ_ISO_OFFSET = '-03:00';
+const DHAKA_OFFSET_MS = WORK_TZ_OFFSET_MIN * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR = 3600;
 
 const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
 ];
 
 /**
@@ -50,22 +53,22 @@ const MONTHS = [
  * তালিকা আলাদা করেই রাখা।
  */
 const MONTHS_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
 ];
 
 /** Sun = 0 … Sat = 6 (JS-এর `getUTCDay()` ক্রম) */
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 // ── কর্মদিবস (`YYYY-MM-DD`) ─────────────────────────────────────────────────
 
@@ -185,7 +188,7 @@ export function thisMonthRange(now: Date = new Date()): {
 export function formatDate(date: string): string {
   const parsed = parseWorkDate(date);
   if (!parsed) return date;
-  return `${parsed.getUTCDate()} ${MONTHS[parsed.getUTCMonth()]} ${parsed.getUTCFullYear()}`;
+  return `${parsed.getUTCDate()} de ${MONTHS[parsed.getUTCMonth()]} de ${parsed.getUTCFullYear()}`;
 }
 
 /** `'2026-08-10'` → `'10 Aug'` — টেবিলের সরু কলামে */
@@ -211,7 +214,8 @@ export function weekdayOf(date: string): string {
 export function formatMonth(monthKey: string): string {
   const month = Number(monthKey.slice(5, 7));
   if (!Number.isFinite(month) || month < 1 || month > 12) return monthKey;
-  return `${MONTHS[month - 1]} ${monthKey.slice(0, 4)}`;
+  const name = MONTHS[month - 1];
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} de ${monthKey.slice(0, 4)}`;
 }
 
 /**
@@ -247,19 +251,19 @@ export function formatDateTime(iso: string | null): string {
  *    সংখ্যাগুলোর উপর ভরসাও কমে।
  */
 export function formatAgo(iso: string | null, now: Date = new Date()): string {
-  if (!iso) return 'Never';
+  if (!iso) return 'Nunca';
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return '—';
 
   const sec = Math.floor((now.getTime() - at.getTime()) / 1000);
-  if (sec < 45) return 'Just now';
-  if (sec < 3600) return ago(Math.round(sec / 60), 'minute');
-  if (sec < 86400) return ago(Math.round(sec / 3600), 'hour');
-  return ago(Math.round(sec / 86400), 'day');
+  if (sec < 45) return 'Agora mesmo';
+  if (sec < 3600) return ago(Math.round(sec / 60), 'minuto');
+  if (sec < 86400) return ago(Math.round(sec / 3600), 'hora');
+  return ago(Math.round(sec / 86400), 'dia');
 }
 
 function ago(count: number, unit: string): string {
-  return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
+  return `há ${count} ${unit}${count === 1 ? '' : 's'}`;
 }
 
 // ── সময়কাল ─────────────────────────────────────────────────────────────────
@@ -288,7 +292,7 @@ export function formatDuration(seconds: number | null | undefined): string {
     minutes = 0;
   }
 
-  return hours === 0 ? `${minutes}m` : `${hours}h ${minutes}m`;
+  return hours === 0 ? `${minutes}min` : `${hours}h ${minutes}min`;
 }
 
 /**
@@ -406,8 +410,8 @@ export function formatTaka(amount: string | null | undefined): string {
   const [whole, fraction] = amount.split('.');
   const sign = whole.startsWith('-') ? '-' : '';
   const digits = sign ? whole.slice(1) : whole;
-  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `৳ ${sign}${grouped}${fraction ? `.${fraction}` : ''}`;
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `R$ ${sign}${grouped}${fraction ? `,${fraction}` : ''}`;
 }
 
 /** সাধারণ সংখ্যা — হাজারের কমা সহ */
@@ -415,7 +419,7 @@ export function formatCount(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) {
     return '—';
   }
-  return Math.round(value).toLocaleString('en-US');
+  return Math.round(value).toLocaleString('pt-BR');
 }
 
 function pad(n: number): string {

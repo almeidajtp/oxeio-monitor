@@ -29,8 +29,9 @@ internal sealed class AppUsageService
     private string? _lastTitle;
     private string? _lastUrl;
 
-    public AppUsageService(TimeSpan? minDuration = null) =>
-        _tracker = new AppUsageTracker(minDuration);
+    /// <param name="allowlist">Pilot allowlist — <c>null</c> = no filter.</param>
+    public AppUsageService(TimeSpan? minDuration = null, AppAllowlist? allowlist = null) =>
+        _tracker = new AppUsageTracker(minDuration, allowlist: allowlist);
 
     /// <summary>ডায়াগনস্টিকে দেখানোর জন্য — এখন কোন অ্যাপ গোনা হচ্ছে।</summary>
     public string? CurrentProcess => _tracker.CurrentProcess;

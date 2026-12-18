@@ -128,7 +128,7 @@ export function ThemeToggle() {
   const { theme, toggle } = useTheme();
   const goingLight = theme === 'dark';
 
-  const label = goingLight ? 'Switch to light mode' : 'Switch to dark mode';
+  const label = goingLight ? 'Mudar para o modo claro' : 'Mudar para o modo escuro';
 
   return (
     <button

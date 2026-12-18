@@ -36,15 +36,15 @@ import {
  */
 
 const TYPE_OPTIONS = [
-  { value: 'public', label: 'Public' },
-  { value: 'optional', label: 'Optional' },
-  { value: 'company', label: 'Company' },
+  { value: 'public', label: 'Nacional' },
+  { value: 'optional', label: 'Ponto facultativo' },
+  { value: 'company', label: 'Da empresa' },
 ];
 
 const TYPE_LABEL: Record<string, string> = {
-  public: 'Public',
-  optional: 'Optional',
-  company: 'Company',
+  public: 'Nacional',
+  optional: 'Ponto facultativo',
+  company: 'Da empresa',
 };
 
 export function HolidaysSection() {
@@ -62,7 +62,7 @@ export function HolidaysSection() {
   const columns: Column<HolidayView>[] = [
     {
       key: 'date',
-      header: 'Date',
+      header: 'Data',
       render: (holiday) => (
         <span className="num">
           {formatDate(holiday.holidayDate)}
@@ -74,12 +74,12 @@ export function HolidaysSection() {
     },
     {
       key: 'name',
-      header: 'Name',
+      header: 'Nome',
       render: (holiday) => holiday.name,
     },
     {
       key: 'type',
-      header: 'Type',
+      header: 'Tipo',
       render: (holiday) => (
         <Chip>{TYPE_LABEL[holiday.type] ?? holiday.type}</Chip>
       ),
@@ -90,9 +90,9 @@ export function HolidaysSection() {
       align: 'right',
       render: (holiday) => (
         <RowActions>
-          <MiniButton onClick={() => setEditing(holiday)}>Edit</MiniButton>
+          <MiniButton onClick={() => setEditing(holiday)}>Editar</MiniButton>
           <MiniButton tone="danger" onClick={() => setRemoving(holiday)}>
-            Delete
+            Excluir
           </MiniButton>
         </RowActions>
       ),
@@ -104,10 +104,10 @@ export function HolidaysSection() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold tracking-tight">
-            Holidays
+            Feriados
           </h2>
           <p className="mt-0.5 text-xs text-ink-3">
-            Workdays for the month are counted with these days taken out
+            Os dias úteis do mês são contados descontando estes dias
           </p>
         </div>
 
@@ -119,10 +119,10 @@ export function HolidaysSection() {
                আগেরটায় ফিরে যেত। বছর বদলানো এমনিতেই এক-দুই ধাপের কাজ।
           */}
           <div>
-            <span className="mb-1 block text-[11.5px] text-ink-3">Year</span>
+            <span className="mb-1 block text-[11.5px] text-ink-3">Ano</span>
             <div className="flex items-center gap-1">
               <YearArrow
-                label="Previous year"
+                label="Ano anterior"
                 disabled={year <= 2000}
                 onClick={() => setYear((y) => y - 1)}
               >
@@ -132,7 +132,7 @@ export function HolidaysSection() {
                 {year}
               </span>
               <YearArrow
-                label="Next year"
+                label="Próximo ano"
                 disabled={year >= 2100}
                 onClick={() => setYear((y) => y + 1)}
               >
@@ -142,7 +142,7 @@ export function HolidaysSection() {
           </div>
 
           <Button tone="primary" onClick={() => setCreating(true)}>
-            Add holiday
+            Adicionar feriado
           </Button>
         </div>
       </div>
@@ -154,18 +154,18 @@ export function HolidaysSection() {
 
       {!holidays.loading && !holidays.error && rows.length === 0 && (
         <Empty
-          title={`No holidays are set for ${year}`}
-          hint="With no holidays every day counts as a workday, which makes the month's pace look harsh for everyone. It is best to enter the public holidays at the start of the year."
+          title={`Nenhum feriado cadastrado para ${year}`}
+          hint="Sem feriados, todo dia conta como dia útil, o que deixa o ritmo do mês mais pesado para todos. O ideal é cadastrar os feriados nacionais no início do ano."
           action={
             <Button tone="primary" onClick={() => setCreating(true)}>
-              Add holiday
+              Adicionar feriado
             </Button>
           }
         />
       )}
 
       {rows.length > 0 && (
-        <Card padded={false} title={`${year} · ${rows.length} Days`}>
+        <Card padded={false} title={`${year} · ${rows.length} ${rows.length === 1 ? 'dia' : 'dias'}`}>
           <Table
             columns={columns}
             rows={rows}
@@ -257,13 +257,13 @@ function HolidayForm({
 
   return (
     <Modal
-      title={holiday ? 'Edit holiday' : 'New holiday'}
+      title={holiday ? 'Editar feriado' : 'Novo feriado'}
       hint={weekday === '' ? undefined : weekday}
       onClose={onClose}
       footer={
         <>
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             tone="primary"
@@ -287,7 +287,7 @@ function HolidayForm({
               })
             }
           >
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? 'Salvando…' : 'Salvar'}
           </Button>
         </>
       }
@@ -295,35 +295,35 @@ function HolidayForm({
       <div className="space-y-3.5">
         <FormGrid>
           <TextField
-            label="Date"
+            label="Data"
             type="date"
             value={holidayDate}
             onChange={setHolidayDate}
             required
             mono
-            hint="Future holidays can be entered too — entering the whole year up front is the norm"
+            hint="Também dá para cadastrar feriados futuros — o normal é cadastrar o ano inteiro de uma vez"
           />
           <SelectField
-            label="Type"
+            label="Tipo"
             value={type}
             onChange={setType}
             options={TYPE_OPTIONS}
           />
           <TextField
-            label="Name"
+            label="Nome"
             value={name}
             onChange={setName}
             required
             autoFocus
             maxLength={120}
-            placeholder="Victory Day"
+            placeholder="Tiradentes"
           />
         </FormGrid>
 
         <Notice>
-          Adding a holiday lowers the workday count for that month, so everyone's
-          pace gets a little easier. The numbers move the moment you save it —
-          without anyone working an extra minute.
+          Adicionar um feriado reduz os dias úteis daquele mês, então o ritmo de
+          todos fica um pouco mais leve. Os números mudam assim que você salva —
+          sem ninguém trabalhar um minuto a mais.
         </Notice>
 
         <ServerError error={error} />
@@ -345,10 +345,10 @@ function RemoveHolidayDialog({
 
   return (
     <ConfirmDialog
-      title={`Delete "${holiday.name}"?`}
+      title={`Excluir "${holiday.name}"?`}
       intro={`${formatDate(holiday.holidayDate)} · ${weekdayOf(holiday.holidayDate)}`}
-      warning="Deleting a holiday raises the workday count for that month — everyone falls behind on pace without working a minute less. If anyone has already read the monthly report, the numbers will no longer match."
-      confirmLabel="Delete"
+      warning="Excluir um feriado aumenta os dias úteis daquele mês — todos ficam atrasados no ritmo sem trabalhar um minuto a menos. Se alguém já leu o relatório mensal, os números não vão mais bater."
+      confirmLabel="Excluir"
       busy={busy}
       error={error}
       onClose={onClose}

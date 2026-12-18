@@ -39,7 +39,7 @@ export function DayPulse({
   if (peak === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-ink-3">
-        No work counted yet today — the shape of the day fills in as people work.
+        Nenhum trabalho contabilizado hoje ainda — o ritmo do dia aparece conforme a equipe trabalha.
       </p>
     );
   }
@@ -62,11 +62,11 @@ export function DayPulse({
               </span>{' '}
               · <span className="num">{formatDuration(shown.activeSec)}</span> ·{' '}
               <span className="num">{shown.people}</span>{' '}
-              {shown.people === 1 ? 'person' : 'people'}
+              {shown.people === 1 ? 'pessoa' : 'pessoas'}
             </span>
           ) : (
             <>
-              Busiest hour{' '}
+              Hora mais movimentada{' '}
               <span className="num font-semibold text-ink">
                 {peakHour ? hourLabel(peakHour.hour) : '—'}
               </span>{' '}
@@ -111,7 +111,7 @@ export function DayPulse({
                *    জুড়ে বানানোই হয়েছিল ছোঁয়ার কথা ভেবে।
                */
               onClick={() => setHover(h.hour)}
-              aria-label={`${hourLabel(h.hour)} — ${formatDuration(h.activeSec)}, ${h.people} people`}
+              aria-label={`${hourLabel(h.hour)} — ${formatDuration(h.activeSec)}, ${h.people} ${h.people === 1 ? 'pessoa' : 'pessoas'}`}
             >
               <span
                 className="w-full rounded-t-[4px] transition-[height,opacity] duration-500"

@@ -45,16 +45,16 @@ export function FleetCard({ versions }: { versions: AgentVersionView[] }) {
 
   return (
     <Card
-      title="Where the Fleet Stands"
-      hint="Which PC is running which build right now"
+      title="Situação dos dispositivos"
+      hint="Qual versão cada PC está rodando agora"
       padded={false}
     >
       {loading && !data && <Loading />}
       {error && <ErrorBox error={error} retry={reload} />}
       {!loading && !error && tally.total === 0 && (
         <Empty
-          title="No active PCs"
-          hint="Nothing is enrolled yet, so there is nothing to update."
+          title="Nenhum PC ativo"
+          hint="Nenhum PC foi cadastrado ainda, então não há nada para atualizar."
         />
       )}
 
@@ -95,8 +95,9 @@ function RolloutBar({
     <div className="border-b border-line px-4 pt-3 pb-4">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-[13px] text-ink-2">
-          <span className="num font-semibold text-ink">{tally.newest}</span> of{' '}
-          <span className="num">{tally.total}</span> PCs are on{' '}
+          <span className="num font-semibold text-ink">{tally.newest}</span> de{' '}
+          <span className="num">{tally.total}</span>{' '}
+          {tally.total === 1 ? 'PC está' : 'PCs estão'} na versão{' '}
           <span className="num font-semibold">{newest}</span>
         </span>
       </div>
@@ -111,10 +112,10 @@ function RolloutBar({
       </div>
 
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink-2">
-        <Key tone="bg-ok" n={tally.newest} label="on the newest build" />
-        <Key tone="bg-idle" n={tally.behind} label="behind — they update themselves" />
-        <Key tone="bg-brand" n={tally.stranded} label="too old to update themselves" />
-        <Key tone="bg-ink-3" n={tally.unknown} label="never reported a version" />
+        <Key tone="bg-ok" n={tally.newest} label="na versão mais recente" />
+        <Key tone="bg-idle" n={tally.behind} label={tally.behind === 1 ? 'desatualizado — atualiza sozinho' : 'desatualizados — atualizam sozinhos'} />
+        <Key tone="bg-brand" n={tally.stranded} label={tally.stranded === 1 ? 'antigo demais para atualizar sozinho' : 'antigos demais para atualizar sozinhos'} />
+        <Key tone="bg-ink-3" n={tally.unknown} label={tally.unknown === 1 ? 'nunca informou a versão' : 'nunca informaram a versão'} />
       </div>
     </div>
   );
@@ -152,7 +153,7 @@ function FleetTable({ groups }: { groups: FleetGroup[] }) {
       columns={[
         {
           key: 'staff',
-          header: 'Staff',
+          header: 'Colaborador',
           render: (r) =>
             r.employee ? (
               <PersonCell
@@ -162,7 +163,7 @@ function FleetTable({ groups }: { groups: FleetGroup[] }) {
             ) : (
               // ⚠️ কর্মীর সাথে যুক্ত নয় এমন ডিভাইসও দেখানো হয় — লুকিয়ে
               //    ফেললে ফ্লিটের গোনাটা পাশের কলামের সাথে মিলত না
-              <span className="text-ink-3">Not linked to anyone</span>
+              <span className="text-ink-3">Não vinculado a ninguém</span>
             ),
         },
         {
@@ -172,14 +173,14 @@ function FleetTable({ groups }: { groups: FleetGroup[] }) {
         },
         {
           key: 'user',
-          header: 'Windows user',
+          header: 'Usuário do Windows',
           render: (r) => (
             <span className="num text-ink-3">{r.windowsUsername}</span>
           ),
         },
         {
           key: 'seen',
-          header: 'Last seen',
+          header: 'Visto por último',
           align: 'right',
           render: (r) => (
             <span className={`num ${r.quiet ? 'text-brand-ink' : 'text-ink-3'}`}>
@@ -196,7 +197,7 @@ function FleetTable({ groups }: { groups: FleetGroup[] }) {
                প্রতি সারিতে একই কথা আবার বসালে সেটা তথ্য নয়, গোলমাল।
           */
           render: (r) =>
-            r.quiet ? <Chip tone="attention">Quiet</Chip> : null,
+            r.quiet ? <Chip tone="attention">Sem sinal</Chip> : null,
         },
       ]}
     />
@@ -215,28 +216,28 @@ function VersionBand({ group }: { group: FleetGroup }) {
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
       <span className="num text-[14px] font-semibold text-ink">
-        {group.version ?? 'Version unknown'}
+        {group.version ?? 'Versão desconhecida'}
       </span>
       <span className="text-[12.5px] text-ink-3">
         {n} {n === 1 ? 'PC' : 'PCs'}
       </span>
 
       {group.lag === 'newest' && (
-        <span className="text-[12.5px] text-ok-ink">· newest build</span>
+        <span className="text-[12.5px] text-ok-ink">· versão mais recente</span>
       )}
       {group.lag === 'behind' && (
         <span className="text-[12.5px] text-idle-ink">
-          · behind — the tray offers the update by itself
+          · desatualizado — a bandeja oferece a atualização sozinha
         </span>
       )}
       {group.lag === 'stranded' && (
         <span className="text-[12.5px] text-brand-ink">
-          · too old to update itself — install the MSI by hand
+          · antigo demais para se atualizar — instale o MSI manualmente
         </span>
       )}
       {group.lag === 'unknown' && (
         <span className="text-[12.5px] text-ink-3">
-          · the agent never said which build it runs
+          · o agente nunca informou qual versão está rodando
         </span>
       )}
     </div>

@@ -1,0 +1,119 @@
+# Coolify deploy (Vociem pilot).
+#
+# Differences from docker-compose.yml + docker-compose.vps.yml:
+#   - no host ports: Coolify's proxy (Traefik) terminates TLS and routes the
+#     domain to web:8080, so Caddy stays in plain :8080 mode;
+#   - migrations + seed run on every deploy (one-shot `migrate`, idempotent);
+#   - named volumes only (relative bind mounts are not the repo inside Coolify);
+#   - work timezone is Brasília (fixed UTC-03:00, see server/src/agent/util/dhaka-time.ts).
+#
+# Secrets are set in Coolify's environment, never here:
+#   POSTGRES_PASSWORD, JWT_SECRET, SEED_OWNER_EMAIL, SEED_OWNER_PASSWORD, BACKUP_PASSPHRASE
+
+x-work-tz: &work-tz
+  TZ: America/Sao_Paulo
+  WORK_TZ: America/Sao_Paulo
+  WORK_TZ_OFFSET_MIN: '-180'
+  WORK_TZ_LABEL: Brasília
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-oxeio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-oxeio}
+      TZ: America/Sao_Paulo
+    volumes:
+      - oxeio-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-oxeio} -d ${POSTGRES_DB:-oxeio}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      target: build
+    restart: "no"
+    exclude_from_hc: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *work-tz
+      DATABASE_URL: postgresql://${POSTGRES_USER:-oxeio}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-oxeio}?schema=public
+      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:?set SEED_OWNER_EMAIL}
+      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:?set SEED_OWNER_PASSWORD}
+      SEED_OWNER_NAME: ${SEED_OWNER_NAME:-Administrador}
+      SEED_HOLIDAYS: 'off'
+      SEED_SAMPLE_STAFF: 'off'
+    command: >
+      sh -c "npx prisma migrate deploy && npx tsx prisma/seed.ts"
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *work-tz
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-oxeio}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-oxeio}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      STORAGE_ROOT: /data/storage
+      ORG_NAME: ${ORG_NAME:-Vociem}
+      LOGIN_MAX_FAILS: ${LOGIN_MAX_FAILS:-10}
+      LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-2}
+      LOGIN_IP_MAX_FAILS: ${LOGIN_IP_MAX_FAILS:-50}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    volumes:
+      - oxeio-storage:/data/storage
+      - oxeio-backups:/data/backups
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/v1/health')
+            .then(r => r.json())
+            .then(j => process.exit(j.db === 'up' ? 0 : 1))
+            .catch(() => process.exit(1));
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      TZ: America/Sao_Paulo
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  oxeio-pgdata:
+  oxeio-storage:
+  oxeio-backups:

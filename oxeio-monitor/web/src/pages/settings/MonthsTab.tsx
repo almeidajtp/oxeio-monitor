@@ -9,7 +9,7 @@ import {
 import { useApi } from '../../api/useApi';
 import { Card } from '../../components/Card';
 import { Caveat, ErrorBox, Loading } from '../../components/States';
-import { formatDate } from '../../lib/format';
+import { formatDate, WORK_TZ_OFFSET_MIN } from '../../lib/format';
 import {
   ConfirmDialog,
   MiniButton,
@@ -220,7 +220,7 @@ function lastMonths(n: number): string[] {
 
 /** ⚠️ ঢাকা UTC+৬ — সার্ভারের সাথে একই দিন বোঝাতে */
 function dhakaNow(): string {
-  return new Date(Date.now() + 6 * 3600_000).toISOString();
+  return new Date(Date.now() + WORK_TZ_OFFSET_MIN * 60_000).toISOString();
 }
 
 /** `2026-08` → `August 2026` */

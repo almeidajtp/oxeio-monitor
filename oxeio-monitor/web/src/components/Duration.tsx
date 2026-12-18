@@ -32,7 +32,7 @@ export function Duration({
       title={
         seconds === null || seconds === undefined
           ? undefined
-          : `${formatHours(seconds, 2)} hours`
+          : `${formatHours(seconds, 2)} horas`
       }
     >
       {text}

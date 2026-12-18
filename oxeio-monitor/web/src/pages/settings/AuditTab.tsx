@@ -13,6 +13,7 @@ import {
   formatTime,
   monthStartOf,
   todayInDhaka,
+  WORK_TZ_ISO_OFFSET,
   workDateOf,
 } from '../../lib/format';
 import { Chip, FilterChip, MiniButton, Notice } from './ui';
@@ -81,7 +82,7 @@ const PAGE_SIZE = 50;
  *    UTC মধ্যরাত ধরত, আর ঢাকার সকাল ৬টার আগের ঘটনাগুলো আগের দিনে পড়ে
  *    যেত — অর্থাৎ ভোরে কে কী দেখল সেটা খুঁজে পাওয়া যেত না।
  */
-const DHAKA_OFFSET = '+06:00';
+const DHAKA_OFFSET = WORK_TZ_ISO_OFFSET;
 
 function dayStart(date: string): string {
   return `${date}T00:00:00.000${DHAKA_OFFSET}`;

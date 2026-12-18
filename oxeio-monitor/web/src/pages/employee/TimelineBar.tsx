@@ -15,8 +15,7 @@ import {
   formatCount,
   formatDuration,
   formatTime,
-  parseWorkDate,
-} from '../../lib/format';
+  parseWorkDate, WORK_TZ_OFFSET_MIN } from '../../lib/format';
 
 /**
  * E04 — একজনের একদিনের টাইমলাইন বার।
@@ -37,7 +36,7 @@ import {
  */
 
 /** ⚠️ Asia/Dhaka = UTC+06:00, DST নেই — `lib/format.ts`-এর ঠিক একই ধ্রুবক */
-const DHAKA_OFFSET_MS = 6 * 60 * 60 * 1000;
+const DHAKA_OFFSET_MS = WORK_TZ_OFFSET_MIN * 60 * 1000;
 const MINUTES_PER_DAY = 24 * 60;
 
 /**
@@ -50,9 +49,9 @@ const MINUTES_PER_DAY = 24 * 60;
 const MIN_WINDOW_MIN = 6 * 60;
 
 const SEG_LABEL: Record<SegmentState, string> = {
-  active: 'Working',
-  idle: 'Idle',
-  locked: 'Screen locked',
+  active: 'Trabalhando',
+  idle: 'Ocioso',
+  locked: 'Tela bloqueada',
 };
 
 /**
@@ -112,8 +111,8 @@ export function TimelineBar({
   return (
     <section>
       <SectionHead
-        title="Day timeline"
-        hint="Hour scale · hover a segment for its times and length"
+        title="Linha do tempo do dia"
+        hint="Escala por hora · passe o mouse sobre um trecho para ver horários e duração"
       />
 
       {loading && !data ? (
@@ -122,8 +121,8 @@ export function TimelineBar({
         <ErrorBox error={error} retry={reload} />
       ) : !data || data.segments.length === 0 ? (
         <Empty
-          title="No segments on this day"
-          hint="The PC was off, it was a day off, or the agent wasn't running — this screen alone can't tell you which. Try another date, or check when that day's last heartbeat arrived."
+          title="Nenhum trecho neste dia"
+          hint="O computador estava desligado, era folga ou o agente não estava rodando — só por esta tela não dá para saber qual. Tente outra data ou veja quando chegou o último sinal do agente nesse dia."
         />
       ) : (
         <TimelineBody
@@ -157,16 +156,16 @@ function TimelineBody({ timeline }: { timeline: Timeline }) {
     <>
       <StatRow>
         <Stat
-          label="Counted work"
+          label="Trabalho contabilizado"
           value={<Duration seconds={totals.activeSec} />}
         />
         <Stat
-          label="Idle"
+          label="Ocioso"
           value={<Duration seconds={totals.idleSec} tone="muted" />}
           tone="muted"
         />
         <Stat
-          label="Screen locked"
+          label="Tela bloqueada"
           value={<Duration seconds={totals.lockedSec} tone="muted" />}
           tone="muted"
         />
@@ -176,7 +175,7 @@ function TimelineBody({ timeline }: { timeline: Timeline }) {
              সতর্কবার্তায় পুরো বাক্যে বলা আছে।
         */}
         <Stat
-          label={view.multiDevice ? 'Devices' : 'Segments'}
+          label={view.multiDevice ? 'Dispositivos' : 'Trechos'}
           value={formatCount(
             view.multiDevice ? view.rows.length : segments.length,
           )}
@@ -198,9 +197,9 @@ function TimelineBody({ timeline }: { timeline: Timeline }) {
                   {view.multiDevice && (
                     <span
                       className="w-8 flex-none truncate text-[11px] text-ink-3 sm:w-16"
-                      title={`Device ID ${row.deviceId}`}
+                      title={`ID do dispositivo ${row.deviceId}`}
                     >
-                      <span className="hidden sm:inline">Device </span>
+                      <span className="hidden sm:inline">Disp. </span>
                       <span className="num">{row.label}</span>
                     </span>
                   )}
@@ -250,7 +249,7 @@ function TimelineBody({ timeline }: { timeline: Timeline }) {
                     {view.nowMin !== null && (
                       <div
                         aria-hidden
-                        title="Now"
+                        title="Agora"
                         className="absolute top-0 bottom-0 w-0.5 bg-ink/45"
                         style={{ left: `${leftPct(view.nowMin)}%` }}
                       />
@@ -294,8 +293,8 @@ function TimelineBody({ timeline }: { timeline: Timeline }) {
                 <span className="num">{describe(hover, view.multiDevice)}</span>
               ) : (
                 <span className="text-ink-3">
-                  Hover or tap a segment — its start, end and length appear
-                  here
+                  Passe o mouse ou toque em um trecho — início, fim e duração
+                  aparecem aqui
                 </span>
               )}
             </div>
@@ -311,7 +310,7 @@ function TimelineBody({ timeline }: { timeline: Timeline }) {
                 </span>
               ))}
               {/* ⚠️ রঙের নাম নয় — Midnight থিমে `ink` প্রায় সাদা (ফাইলের মাথা দেখুন) */}
-              <span>Solid = counted work · grey = not counted</span>
+              <span>Sólido = trabalho contabilizado · cinza = não contabilizado</span>
             </div>
           </div>
         </Card>
@@ -319,18 +318,18 @@ function TimelineBody({ timeline }: { timeline: Timeline }) {
 
       {view.multiDevice && (
         <Caveat>
-          <span className="num">{view.rows.length}</span> devices were running
-          on this day, so each one gets its own row. Where two rows are filled
-          at the same moment, that time is counted <b>twice</b> in the totals
-          above.
+          <span className="num">{view.rows.length}</span> dispositivos estavam ligados
+          neste dia, então cada um tem sua própria linha. Quando duas linhas estão
+          preenchidas no mesmo momento, esse tempo é contabilizado <b>duas vezes</b>
+          nos totais acima.
         </Caveat>
       )}
 
       {view.clipped && (
         <Caveat>
-          A segment crossed midnight. The bar draws only the part that falls on{' '}
-          <span className="num">{timeline.date}</span> — the totals above still
-          cover the whole segment.
+          Um trecho passou da meia-noite. A barra mostra só a parte que cai em{' '}
+          <span className="num">{timeline.date}</span> — os totais acima ainda
+          incluem o trecho inteiro.
         </Caveat>
       )}
     </>
@@ -436,6 +435,6 @@ function describe(s: Span, multiDevice: boolean): string {
     SEG_LABEL[s.seg.state],
     formatDuration(s.seg.durationSec),
   ];
-  if (multiDevice) parts.push(`Device ${s.device}`);
+  if (multiDevice) parts.push(`Dispositivo ${s.device}`);
   return parts.join(' · ');
 }

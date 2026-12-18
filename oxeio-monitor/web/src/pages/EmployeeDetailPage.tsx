@@ -69,7 +69,7 @@ export function EmployeeDetailPage() {
       validId
         ? getEmployee(employeeId, signal)
         : // ⚠️ NaN পাঠালে সার্ভারের ParseIntPipe ৪০০ দিত — নেটওয়ার্কেই যাওয়া হয় না
-          Promise.reject(new Error("That staff link isn't valid")),
+          Promise.reject(new Error('Este link de colaborador é inválido')),
     [employeeId, validId, nonce],
   );
 
@@ -79,10 +79,10 @@ export function EmployeeDetailPage() {
 
   if (!validId) {
     return (
-      <Page title="Staff member">
+      <Page title="Colaborador">
         <Empty
-          title="That link isn't valid"
-          hint="This page's address should look like `/staff/3`. Open it by clicking someone's card on the Live Board."
+          title="Este link é inválido"
+          hint="O endereço desta página deve ser parecido com `/staff/3`. Abra clicando no card de alguém no Painel ao vivo."
         />
       </Page>
     );
@@ -92,7 +92,7 @@ export function EmployeeDetailPage() {
   //    এরর বাক্স পরপর সাজিয়ে রাখার চেয়ে একটাই যথেষ্ট।
   if (loading && !employee) {
     return (
-      <Page title="Staff member">
+      <Page title="Colaborador">
         <Loading />
       </Page>
     );
@@ -100,7 +100,7 @@ export function EmployeeDetailPage() {
 
   if (error || !employee) {
     return (
-      <Page title="Staff member">
+      <Page title="Colaborador">
         <ErrorBox error={error} retry={reload} />
       </Page>
     );
@@ -116,14 +116,14 @@ export function EmployeeDetailPage() {
           {employee.department ? ` · ${employee.department}` : ''}
           {' — '}
           <span className="num">{formatDate(date)}</span>, {weekdayOf(date)}
-          {date === today ? ' (Today)' : ''}
+          {date === today ? ' (Hoje)' : ''}
           {/*
             ⚠️ এখানে "Inactive", "Idle" নয়। অভিধানে নিষ্ক্রিয় → Idle, কিন্তু
                ওটা লাইভ বোর্ডের **এই মুহূর্তের অবস্থা**। এখানকার `status`
                কর্মীর রেকর্ড চালু আছে কি না — কেউ চাকরি ছেড়ে গেলে "Idle"
                লেখা হতো, আর ম্যানেজার ভাবত লোকটা এখন বসে আছে।
           */}
-          {employee.status === 'inactive' ? ' · Inactive staff' : ''}
+          {employee.status === 'inactive' ? ' · Colaborador inativo' : ''}
         </>
       }
       actions={
@@ -135,15 +135,15 @@ export function EmployeeDetailPage() {
           <DatePicker
             value={date}
             onChange={setDate}
-            label="Date"
+            label="Data"
             max={today}
             withArrows
           />
           <Button
             onClick={() => setNonce((n) => n + 1)}
-            title="Reloads every section on this page"
+            title="Recarrega todas as seções desta página"
           >
-            Refresh
+            Atualizar
           </Button>
         </>
       }

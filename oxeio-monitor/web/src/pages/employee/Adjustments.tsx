@@ -68,11 +68,11 @@ export function Adjustments({
 
   return (
     <Card
-      title="Hour Corrections"
-      hint="Time given back when the system — not the person — lost the hours"
+      title="Ajustes de horas"
+      hint="Tempo devolvido quando o sistema — e não a pessoa — perdeu as horas"
       actions={
         isOwner ? (
-          <Button onClick={() => setAdding(true)}>Add correction</Button>
+          <Button onClick={() => setAdding(true)}>Adicionar ajuste</Button>
         ) : undefined
       }
     >
@@ -81,8 +81,8 @@ export function Adjustments({
 
       {!loading && !error && rows.length === 0 && (
         <Empty
-          title="No corrections"
-          hint="The recorded hours stand exactly as they were measured."
+          title="Nenhum ajuste"
+          hint="As horas registradas estão exatamente como foram medidas."
         />
       )}
 
@@ -97,8 +97,8 @@ export function Adjustments({
           {counted.length > 0 && (
             <p className="text-[13px] text-ink-2">
               <span className="num font-semibold">{formatSignedDuration(totalSec(counted))}</span>{' '}
-              counted in total, from {counted.length}{' '}
-              {counted.length === 1 ? 'correction' : 'corrections'}
+              contabilizado no total, em {counted.length}{' '}
+              {counted.length === 1 ? 'ajuste' : 'ajustes'}
             </p>
           )}
 
@@ -174,26 +174,26 @@ function Row({
           <Chip>{CAUSE_LABELS[row.cause] ?? row.cause}</Chip>
 
           {row.beyondEvidence && (
-            <Chip tone="pending">More than measured</Chip>
+            <Chip tone="pending">Acima do medido</Chip>
           )}
 
-          {!row.active && <Chip tone="muted">Revoked</Chip>}
+          {!row.active && <Chip tone="muted">Revogado</Chip>}
         </div>
 
         {/* ⭐ কারণটা সবসময় দেখানো হয় — স্টাফ নিজেও এটা পড়ে (J08) */}
         <p className="max-w-prose text-[13px] text-ink-2">{row.reason}</p>
 
         <p className="text-[11.5px] text-ink-3">
-          Recorded by {row.createdBy}
+          Registrado por {row.createdBy}
           {!row.active && row.revokedBy ? (
-            <> · revoked by {row.revokedBy}{row.revokeReason ? ` — ${row.revokeReason}` : ''}</>
+            <> · revogado por {row.revokedBy}{row.revokeReason ? ` — ${row.revokeReason}` : ''}</>
           ) : null}
         </p>
       </div>
 
       {canRevoke && row.active && (
         <MiniButton tone="danger" onClick={onRevoke}>
-          Revoke
+          Revogar
         </MiniButton>
       )}
     </li>
@@ -232,12 +232,12 @@ function AddDialog({
 
   return (
     <Modal
-      title="Add hour correction"
+      title="Adicionar ajuste de horas"
       onClose={onClose}
       footer={
         <div className="flex justify-end gap-2">
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             tone="primary"
@@ -254,21 +254,21 @@ function AddDialog({
               })
             }
           >
-            Add correction
+            Adicionar ajuste
           </Button>
         </div>
       }
     >
       <div className="space-y-3">
         <Notice tone="info">
-          This does not change what was measured — the raw activity stays
-          exactly as recorded. The correction is stored beside it, with your
-          name and reason, and the staff member can see both.
+          Isso não altera o que foi medido — a atividade original continua
+          exatamente como registrada. O ajuste fica salvo ao lado, com seu
+          nome e motivo, e o colaborador pode ver os dois.
         </Notice>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
-            label="Day"
+            label="Dia"
             type="date"
             value={workDate}
             onChange={setWorkDate}
@@ -276,17 +276,17 @@ function AddDialog({
           />
 
           <SelectField
-            label="Direction"
+            label="Tipo"
             value={sign}
             onChange={(v) => setSign(v as 'plus' | 'minus')}
             options={[
-              { value: 'plus', label: 'Give hours back' },
-              { value: 'minus', label: 'Take hours off' },
+              { value: 'plus', label: 'Devolver horas' },
+              { value: 'minus', label: 'Descontar horas' },
             ]}
           />
 
           <TextField
-            label="Hours"
+            label="Horas"
             type="number"
             value={hours}
             onChange={setHours}
@@ -295,7 +295,7 @@ function AddDialog({
           />
 
           <TextField
-            label="Minutes"
+            label="Minutos"
             type="number"
             value={minutes}
             onChange={setMinutes}
@@ -305,7 +305,7 @@ function AddDialog({
         </div>
 
         <SelectField
-          label="What happened"
+          label="O que aconteceu"
           value={cause}
           onChange={(v) => setCause(v as AdjustmentCause)}
           options={Object.entries(CAUSE_LABELS).map(([value, label]) => ({
@@ -315,15 +315,15 @@ function AddDialog({
         />
 
         <TextField
-          label="Reason"
+          label="Motivo"
           value={reason}
           onChange={setReason}
-          hint="The staff member reads this — write it for them, not for the log"
+          hint="O colaborador lê isto — escreva para ele, não para o registro"
         />
 
         {tooLong && (
           <Notice tone="attention">
-            A single day cannot be corrected by more than 24 hours.
+            Um único dia não pode ser ajustado em mais de 24 horas.
           </Notice>
         )}
 
@@ -346,9 +346,9 @@ function RevokeDialog({
 
   return (
     <ConfirmDialog
-      title={`Revoke ${formatSignedDuration(row.deltaSec)} on ${formatDate(row.workDate)}?`}
-      intro="The correction stops counting from now on. It is not deleted — the record, your reason and the original one all stay."
-      confirmLabel="Revoke"
+      title={`Revogar ${formatSignedDuration(row.deltaSec)} em ${formatDate(row.workDate)}?`}
+      intro="O ajuste deixa de contar a partir de agora. Ele não é excluído — o registro, o seu motivo e o motivo original continuam salvos."
+      confirmLabel="Revogar"
       withReason
       busy={busy}
       error={error}

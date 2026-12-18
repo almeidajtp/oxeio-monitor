@@ -65,8 +65,8 @@ export function ScoreCard({
   return (
     <section>
       <SectionHead
-        title="Productivity score"
-        hint="From the category rules · this number never touches pay"
+        title="Pontuação de produtividade"
+        hint="Com base nas regras de categoria · este número nunca afeta o pagamento"
       />
 
       {loading && !data ? (
@@ -75,8 +75,8 @@ export function ScoreCard({
         <ErrorBox error={error} retry={reload} />
       ) : !score || score.totalSec === 0 ? (
         <Empty
-          title="No app or site records on this day"
-          hint="The score comes from app-usage rows. With no rows there is nothing to score — and zero is not shown, because zero would claim that none of the day was work."
+          title="Nenhum registro de app ou site neste dia"
+          hint="A pontuação vem dos registros de uso de apps. Sem registros, não há o que pontuar — e o zero não é exibido, porque ele diria que nada do dia foi trabalho."
         />
       ) : (
         <>
@@ -101,19 +101,19 @@ function Numbers({ score }: { score: ProductivityScore }) {
   return (
     <div className="flex flex-wrap gap-x-10 gap-y-4">
       <div>
-        <div className="text-[11.5px] text-ink-3">Score</div>
+        <div className="text-[11.5px] text-ink-3">Pontuação</div>
         <div className="num mt-0.5 text-3xl leading-none font-semibold text-ink">
           {formatPct(score.scorePct)}
         </div>
         <div className="mt-1 text-[11px] text-ink-3">
           {score.scorePct === null
-            ? 'No known time to score'
-            : 'Share of known time spent on work'}
+            ? 'Sem tempo conhecido para pontuar'
+            : 'Parcela do tempo conhecido gasta em trabalho'}
         </div>
       </div>
 
       <div>
-        <div className="text-[11.5px] text-ink-3">Uncategorised</div>
+        <div className="text-[11.5px] text-ink-3">Sem categoria</div>
         <div
           className={`num mt-0.5 text-3xl leading-none font-semibold ${
             alarming ? 'text-brand-ink' : 'text-ink-3'
@@ -122,7 +122,7 @@ function Numbers({ score }: { score: ProductivityScore }) {
           {formatPct(score.unknownPct)}
         </div>
         <div className="mt-1 text-[11px] text-ink-3">
-          of the day matched no rule — left out of the score
+          do dia não se encaixou em nenhuma regra — fica fora da pontuação
         </div>
       </div>
     </div>
@@ -144,12 +144,12 @@ function Explain({ score }: { score: ProductivityScore }) {
     <p className="mt-4 rounded-md border border-line bg-paper px-3 py-2 text-xs leading-relaxed text-ink-3">
       {hasUnknown ? (
         <>
-          The score sits on the{' '}
+          A pontuação se baseia nos{' '}
           <Duration
             seconds={score.categorizedSec}
             className="font-semibold text-ink-2"
           />{' '}
-          of <b>known</b> time in this day, not on the full{' '}
+          de tempo <b>conhecido</b> neste dia, não no total de{' '}
           <Duration
             seconds={score.totalSec}
             className="font-semibold text-ink-2"
@@ -157,12 +157,12 @@ function Explain({ score }: { score: ProductivityScore }) {
         </>
       ) : (
         <>
-          The score sits on all{' '}
+          A pontuação se baseia em todo o{' '}
           <Duration
             seconds={score.totalSec}
             className="font-semibold text-ink-2"
           />{' '}
-          of tracked time in this day
+          de tempo monitorado neste dia
         </>
       )}
       {' — '}
@@ -173,12 +173,12 @@ function Explain({ score }: { score: ProductivityScore }) {
            টাইলটা উপরে আছে বটে, কিন্তু ওখানে লেবেল আগে আর সংখ্যা পরে; পুরো
            কথাটা এক টানে পড়া যায় শুধু এই লাইনে।
       */}
-      <b>{formatPct(score.unknownPct)} uncategorised</b>.
+      <b>{formatPct(score.unknownPct)} sem categoria</b>.
       {score.unknownPct >= 30 && (
         <>
           {' '}
-          With that much of the day unmatched, the number cannot stand as a
-          verdict on anyone. Adding category rules will change it.
+          Com tanto do dia sem categoria, o número não serve como veredito
+          sobre ninguém. Adicionar regras de categoria vai alterá-lo.
         </>
       )}
     </p>
@@ -189,29 +189,29 @@ function Breakdown({ score }: { score: ProductivityScore }) {
   const slices: Slice[] = [
     {
       key: 'productive',
-      label: 'Productive',
-      hint: 'Marked productive by a rule',
+      label: 'Produtivo',
+      hint: 'Marcado como produtivo por uma regra',
       seconds: score.productiveSec,
       className: 'bg-ink',
     },
     {
       key: 'neutral',
-      label: 'Neutral',
-      hint: 'Known, but neither way',
+      label: 'Neutro',
+      hint: 'Conhecido, mas nem produtivo nem improdutivo',
       seconds: score.neutralSec,
       className: 'bg-ink-3/45',
     },
     {
       key: 'unproductive',
-      label: 'Unproductive',
-      hint: 'Marked unproductive by a rule — hours are still never cut',
+      label: 'Improdutivo',
+      hint: 'Marcado como improdutivo por uma regra — as horas nunca são descontadas',
       seconds: score.unproductiveSec,
       className: 'bg-brand-ink',
     },
     {
       key: 'unknown',
-      label: 'Uncategorised',
-      hint: 'Matched no rule',
+      label: 'Sem categoria',
+      hint: 'Não se encaixou em nenhuma regra',
       seconds: score.unknownSec,
       className: 'bg-paper',
       style: UNKNOWN_STRIPES,

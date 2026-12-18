@@ -36,7 +36,7 @@ export function SubmitButton({
       disabled={busy || disabled}
       className="w-full rounded-md bg-ink px-4 py-2.5 text-[15px] font-medium text-on-ink transition hover:bg-ink-strong focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
     >
-      {busy ? 'Please wait…' : children}
+      {busy ? 'Aguarde…' : children}
     </button>
   );
 }

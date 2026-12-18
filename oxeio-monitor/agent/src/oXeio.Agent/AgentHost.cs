@@ -11,6 +11,7 @@ using oXeio.Agent.Storage;
 using oXeio.Agent.Sync;
 using oXeio.Agent.Ui;
 using oXeio.Core.Agent;
+using oXeio.Core.Apps;
 using oXeio.Core.Capture;
 using oXeio.Core.Models;
 using oXeio.Core.Time;
@@ -200,6 +201,13 @@ internal sealed class AgentHost : IAsyncDisposable
     private ScreenCaptureService? _capture;
     private SlotScheduler? _slots;
     private AppUsageService? _apps;
+
+    /// <summary>
+    /// Pilot allowlist — read once at start (<see cref="LoadAllowlist"/>).
+    /// ⚠️ Starts as <see cref="AppAllowlist.Default"/>, not Off: if anything
+    /// goes wrong loading, the filter stays on.
+    /// </summary>
+    private AppAllowlist _allowlist = AppAllowlist.Default;
     private UpdateStager? _updates;
     private CaptureWindow _window = CaptureWindow.Default;
 
@@ -366,13 +374,14 @@ internal sealed class AgentHost : IAsyncDisposable
             new FallbackCapturer(new DuplicationCapturer(), new GdiCapturer()));
         _slots = new SlotScheduler(_config.SlotMinutes);
         _window = _config.ToCaptureWindow();
+        _allowlist = LoadAllowlist();
 
         // D01–D04। ⚠️ কনফিগে বন্ধ থাকলে অবজেক্টটাই তৈরি হয় না — তাহলে
         //    foreground উইন্ডোর নামও কখনো মেমোরিতে আসে না, শুধু "পাঠাচ্ছি না" নয়।
         if (_config.AppTracking.Enabled)
         {
             _apps = new AppUsageService(
-                TimeSpan.FromSeconds(_config.AppTracking.MinDurationSec));
+                TimeSpan.FromSeconds(_config.AppTracking.MinDurationSec), _allowlist);
         }
 
         // ── tray ────────────────────────────────────────────────────────────
@@ -387,6 +396,49 @@ internal sealed class AgentHost : IAsyncDisposable
 
         StartLoops();
         return true;
+    }
+
+    /// <summary>
+    /// Pilot allowlist — <c>%ProgramData%\oXeio\app-allowlist.json</c>, next to
+    /// <c>agent.json</c>. Read once at start; edit the file and restart the
+    /// agent to change it (no rebuild).
+    ///
+    /// ⚠️ No file → <see cref="AppAllowlist.Default"/>. Unreadable/invalid
+    /// file → also Default (fail closed, never silently "no filter"). Only a
+    /// valid file with every list empty turns the filter off.
+    /// </summary>
+    private AppAllowlist LoadAllowlist()
+    {
+        var path = Path.Combine(AgentDataDirectory.Default, AppAllowlist.FileName);
+
+        AppAllowlist list;
+        try
+        {
+            if (!File.Exists(path))
+            {
+                _log.Info($"App allowlist: {path} not found — using built-in defaults");
+                list = AppAllowlist.Default;
+            }
+            else
+            {
+                list = AppAllowlist.Parse(File.ReadAllText(path));
+                _log.Info($"App allowlist: loaded {path}");
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException
+                                       or System.Text.Json.JsonException)
+        {
+            _log.Warn($"App allowlist: could not read {path} — using built-in defaults: {ex.Message}");
+            list = AppAllowlist.Default;
+        }
+
+        _log.Info(list.IsEnabled
+            ? $"App allowlist ON — processes [{string.Join(", ", list.Processes)}], " +
+              $"domains [{string.Join(", ", list.Domains)}], " +
+              $"title keywords [{string.Join(", ", list.TitleKeywords)}]"
+            : "App allowlist OFF — every app is recorded and screenshotted");
+
+        return list;
     }
 
     private TrayOptions BuildTrayOptions() => new()
@@ -732,6 +784,21 @@ internal sealed class AgentHost : IAsyncDisposable
 
     private async Task CaptureSlotAsync(SlotScheduler.Slot slot, CancellationToken ct)
     {
+        // A07 — ছবির সাথে ওই মুহূর্তের অ্যাপ ও উইন্ডো টাইটেল।
+        //
+        // ⚠️ মনিটর-লুপের **বাইরে**, ইচ্ছাকৃতভাবে: ছবি প্রতি মনিটরে একটা, কিন্তু
+        //    foreground উইন্ডো গোটা ডেস্কটপে একটাই। ভেতরে পড়লে দুই মনিটরের
+        //    দুই সারিতে দু-রকম নাম বসতে পারত (মাঝপথে উইন্ডো বদলালে), অথচ
+        //    ছবিগুলো একই মুহূর্তের।
+        //
+        // ⚠️ কনফিগে অ্যাপ ট্র্যাকিং বন্ধ থাকলে `_apps` তৈরিই হয় না, তাই
+        //    নামটাও বসে না — "পাঠাচ্ছি না" নয়, জানাই হয় না (উপরে § ট্র্যাকিং)।
+        //
+        // ⚠️ Read *before* the gate: the pilot allowlist decides on this same
+        //    sample (already masked by the tracker). With the allowlist on and
+        //    app tracking off (`_apps` null) there is no sample → no screenshot.
+        var front = _apps?.Current;
+
         // A04 · A04b · H06 — শর্তগুলো সব CaptureGate-এ, কারণ guard clause
         // হিসেবে এখানে ছড়ানো থাকলে একটা অনুপস্থিত শর্তও কোনো টেস্ট ধরত না।
         var verdict = CaptureGate.Check(
@@ -739,7 +806,8 @@ internal sealed class AgentHost : IAsyncDisposable
             _credentials?.IsEnrolled == true,
             _credentials?.IsRevoked == true,
             _window,
-            slot.FireAt);
+            slot.FireAt,
+            _allowlist.AllowsCapture(front));
 
         if (verdict != CaptureGate.Verdict.Allowed)
         {
@@ -757,17 +825,6 @@ internal sealed class AgentHost : IAsyncDisposable
         if (_outbox is null) return;
 
         var results = _capture!.CaptureAll();
-
-        // A07 — ছবির সাথে ওই মুহূর্তের অ্যাপ ও উইন্ডো টাইটেল।
-        //
-        // ⚠️ লুপের **বাইরে**, ইচ্ছাকৃতভাবে: ছবি প্রতি মনিটরে একটা, কিন্তু
-        //    foreground উইন্ডো গোটা ডেস্কটপে একটাই। ভেতরে পড়লে দুই মনিটরের
-        //    দুই সারিতে দু-রকম নাম বসতে পারত (মাঝপথে উইন্ডো বদলালে), অথচ
-        //    ছবিগুলো একই মুহূর্তের।
-        //
-        // ⚠️ কনফিগে অ্যাপ ট্র্যাকিং বন্ধ থাকলে `_apps` তৈরিই হয় না, তাই
-        //    নামটাও বসে না — "পাঠাচ্ছি না" নয়, জানাই হয় না (উপরে § ট্র্যাকিং)।
-        var front = _apps?.Current;
 
         // জানালায় দেখানোর জন্য শেষ ছবির থাম্বনেইল — সবচেয়ে বাঁ দিকের পর্দাটা
         string? showThumb = null;
@@ -1654,7 +1711,7 @@ internal sealed class AgentHost : IAsyncDisposable
         if (!wasOn && wantsOn)
         {
             _apps = new AppUsageService(
-                TimeSpan.FromSeconds(cfg.AppTracking.MinDurationSec));
+                TimeSpan.FromSeconds(cfg.AppTracking.MinDurationSec), _allowlist);
             changes.Add("app tracking on");
             return;
         }
@@ -1663,7 +1720,7 @@ internal sealed class AgentHost : IAsyncDisposable
         {
             RecordApps(_apps!.CloseAll(now));
             _apps = new AppUsageService(
-                TimeSpan.FromSeconds(cfg.AppTracking.MinDurationSec));
+                TimeSpan.FromSeconds(cfg.AppTracking.MinDurationSec), _allowlist);
             changes.Add($"app min {old.AppTracking.MinDurationSec}s → {cfg.AppTracking.MinDurationSec}s");
         }
     }

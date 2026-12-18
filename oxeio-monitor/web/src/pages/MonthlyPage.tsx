@@ -46,10 +46,10 @@ export function MonthlyPage() {
   //   ভালো, নইলে প্রতিবার ঢুকলে সার্ভারে একটা অর্থহীন কল যেত।
   if (!seesEveryone(user?.role)) {
     return (
-      <Page title="Monthly">
+      <Page title="Mensal">
         <Empty
-          title="You don't have access"
-          hint="Everyone's monthly hours are for the owner and managers only."
+          title="Você não tem acesso"
+          hint="As horas mensais da equipe são visíveis apenas para o administrador e os gestores."
         />
       </Page>
     );
@@ -108,21 +108,21 @@ function MonthlyBoard() {
           )
         }
         disabled={download.busy}
-        title="The file is built on the server first, then downloads"
+        title="O arquivo é gerado no servidor primeiro e depois baixado"
       >
-        {download.busy ? 'Preparing…' : 'Excel'}
+        {download.busy ? 'Preparando…' : 'Excel'}
       </Button>
     </>
   );
 
   return (
     <Page
-      title="Monthly"
+      title="Mensal"
       subtitle={
         // ⚠️ মাসের নামও ডেটার `meta` থেকে — পর্দার প্রতিটা সংখ্যা যেন একই
         //    রেসপন্সের কথা বলে (উপরের `grid`-এর নোট দেখুন)
         data
-          ? `${formatMonth(monthKeyOf(data.meta.from))} · counted from ${formatDate(data.meta.from)} to ${formatDate(data.meta.to)}`
+          ? `${formatMonth(monthKeyOf(data.meta.from))} · contabilizado de ${formatDate(data.meta.from)} a ${formatDate(data.meta.to)}`
           : formatMonth(month)
       }
       actions={actions}
@@ -136,24 +136,24 @@ function MonthlyBoard() {
       )}
 
       {loading && !data ? (
-        <Loading label="Loading the month…" />
+        <Loading label="Carregando o mês…" />
       ) : error ? (
         <ErrorBox error={error} retry={reload} />
       ) : !grid || grid.rows.length === 0 ? (
         <Empty
-          title={`Nothing counted in ${formatMonth(month)} yet`}
-          hint="Have staff been added, and is the agent installed on their computers? Hours start adding up from the day after the agent runs."
+          title={`Nada contabilizado em ${formatMonth(month)} ainda`}
+          hint="Os colaboradores já foram cadastrados e o agente está instalado nos computadores deles? As horas começam a somar a partir do dia seguinte à execução do agente."
         />
       ) : (
         <div className="space-y-4">
           <StatRow>
-            <Stat label="Staff" value={grid.totals.employees} />
+            <Stat label="Colaboradores" value={grid.totals.employees} />
             <Stat
-              label="Counted so far"
+              label="Contabilizado até agora"
               value={formatHoursAsDuration(grid.totals.creditedHours)}
             />
             <Stat
-              label="Expected so far"
+              label="Esperado até agora"
               value={formatHoursAsDuration(grid.totals.expectedHours)}
               tone="muted"
             />
@@ -162,13 +162,13 @@ function MonthlyBoard() {
                  নইলে লাল রঙের মানেই হারিয়ে যেত।
             */}
             <Stat
-              label="Behind"
+              label="Atrasados"
               value={grid.totals.behind}
               unit={`/${grid.totals.employees}`}
               tone={grid.totals.behind > 0 ? 'attention' : 'muted'}
             />
             <Stat
-              label="Everyone's monthly target"
+              label="Meta mensal da equipe"
               value={
                 grid.totals.targetHoursInRange === null
                   ? '—'
@@ -180,12 +180,12 @@ function MonthlyBoard() {
 
           <div>
             <SectionHead
-              title="Staff × date"
+              title="Colaborador × data"
               // ⚠️ "darker" লেখা যাবে না — র‍্যাম্পটা `--color-ink`-এর উপর
               //    অস্বচ্ছতা, আর `ink` লাইট থিমে কালো, ডার্কে সাদা। অর্থাৎ
               //    ডার্কে ঘণ্টা বাড়লে ঘর **উজ্জ্বল** হয়, গাঢ় নয় — লেখাটা
               //    ঠিক উল্টো বলত। থিম-নিরপেক্ষ শব্দই একমাত্র নিরাপদ।
-              hint="The stronger a cell, the more hours were counted that day"
+              hint="Quanto mais forte a célula, mais horas foram contabilizadas naquele dia"
               actions={
                 <SortToggle value={sort} onChange={setSort} />
               }
@@ -200,10 +200,10 @@ function MonthlyBoard() {
               ⚠️ সংখ্যা ইংরেজি অঙ্কে (10, 6), বাংলা অঙ্কে নয়।
             */}
             <p className="mt-3 text-xs text-ink-3">
-              <b className="font-semibold text-ink-2">Hours</b> are counted, not
-              days. <span className="num">10</span> hours one day and{' '}
-              <span className="num">6</span> the next is fine — what matters is
-              reaching the month's total target.
+              Contam as <b className="font-semibold text-ink-2">horas</b>, não os
+              dias. <span className="num">10</span> horas num dia e{' '}
+              <span className="num">6</span> no outro está ok — o que importa é
+              atingir a meta total do mês.
             </p>
 
             <Notices
@@ -243,9 +243,9 @@ function Notices({
   if (clamped) {
     notes.push(
       <>
-        The month is not over yet. Data was requested up to{' '}
-        {formatDate(requestedTo)}, but only {formatDate(coveredTo)} is covered —
-        so “Expected so far” is the target up to today, not for the whole month.
+        O mês ainda não terminou. Os dados foram pedidos até{' '}
+        {formatDate(requestedTo)}, mas só há dados até {formatDate(coveredTo)} —
+        por isso “Esperado até agora” é a meta até hoje, não a do mês inteiro.
       </>,
     );
   }
@@ -253,9 +253,9 @@ function Notices({
   if (estimated) {
     notes.push(
       <>
-        A monthly target marked <span className="num">≈</span> is an estimate —
-        it drops if a new public holiday is declared on any of the remaining
-        days.
+        Uma meta mensal marcada com <span className="num">≈</span> é uma estimativa —
+        ela diminui se um novo feriado for decretado em algum dos dias
+        restantes.
       </>,
     );
   }
@@ -263,9 +263,11 @@ function Notices({
   if (excluded.length > 0) {
     notes.push(
       <>
-        {excluded.length} people are missing from this count —{' '}
-        {excluded.join(', ')}. They are inactive, but their last working day is
-        not on file, so no target could be set for them.
+        {excluded.length === 1
+          ? '1 pessoa ficou fora desta contagem'
+          : `${excluded.length} pessoas ficaram fora desta contagem`}{' '}
+        — {excluded.join(', ')}. Estão inativas, mas o último dia de trabalho
+        não está registrado, então não foi possível definir uma meta.
       </>,
     );
   }
@@ -295,12 +297,12 @@ function SortToggle({
 }) {
   return (
     <div className="flex items-center gap-1">
-      <span className="text-[11.5px] text-ink-3">Sort</span>
+      <span className="text-[11.5px] text-ink-3">Ordenar</span>
       <Tab active={value === 'pace'} onClick={() => onChange('pace')}>
-        Shortfall first
+        Maior déficit primeiro
       </Tab>
       <Tab active={value === 'name'} onClick={() => onChange('name')}>
-        Name
+        Nome
       </Tab>
     </div>
   );

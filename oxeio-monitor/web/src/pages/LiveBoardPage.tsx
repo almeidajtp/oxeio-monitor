@@ -21,7 +21,7 @@ import { dayDuty } from './live/roster';
 // লাইভ অবস্থা ১৫ সেকেন্ডে; ভারী চার্ট/রিপোর্ট দুই মিনিটে। ছবি এখানে আনা হয় না।
 const BOARD_REFRESH_MS = 15_000;
 const CHART_REFRESH_MS = 120_000;
-const LEADER_WINDOWS = [{ id: '30d', label: '30 days' }, { id: 'all', label: 'All time' }] as const;
+const LEADER_WINDOWS = [{ id: '30d', label: '30 dias' }, { id: 'all', label: 'Todo o período' }] as const;
 
 export function LiveBoardPage() {
   const { user } = useAuth();
@@ -49,56 +49,56 @@ export function LiveBoardPage() {
   const targets = cards.filter((card) => card.dailyTargetSec > 0);
   const dailyTarget = targets.length && targets.every((card) => card.dailyTargetSec === targets[0].dailyTargetSec) ? targets[0].dailyTargetSec : null;
   const yesterday = trend.data?.days.at(-2);
-  const delta = yesterday?.tracked ? yesterday.expectedStaff === 0 ? 'Yesterday was a day off' : Math.abs(todaySec - yesterday.workedSec) < 300 ? 'About the same as yesterday' : `${todaySec > yesterday.workedSec ? '▲' : '▼'} ${formatDuration(Math.abs(todaySec - yesterday.workedSec))} vs yesterday` : null;
+  const delta = yesterday?.tracked ? yesterday.expectedStaff === 0 ? 'Ontem foi folga' : Math.abs(todaySec - yesterday.workedSec) < 300 ? 'Quase igual a ontem' : `${todaySec > yesterday.workedSec ? '▲' : '▼'} ${formatDuration(Math.abs(todaySec - yesterday.workedSec))} vs. ontem` : null;
   const refresh = () => { board.reload(); pulse.reload(); trend.reload(); apps.reload(); if (isOwner) alerts.reload(); };
 
   let content: ReactNode;
-  if (!canViewBoard) content = <Empty title="You don't have access" hint="This board is available to owners and managers." />;
-  else if (!board.data && board.loading) content = <Loading label="Loading the board…" />;
+  if (!canViewBoard) content = <Empty title="Você não tem acesso" hint="Este painel está disponível para administradores e gestores." />;
+  else if (!board.data && board.loading) content = <Loading label="Carregando o painel…" />;
   else if (!board.data) content = <ErrorBox error={board.error} retry={board.reload} />;
-  else if (!cards.length) content = <Empty title="Nobody on the board yet" hint="Add staff and install the agent. Their first heartbeat brings them onto the board." />;
+  else if (!cards.length) content = <Empty title="Ninguém no painel ainda" hint="Cadastre a equipe e instale o agente. O primeiro sinal de cada colaborador o traz para o painel." />;
   else content = <>
-    {board.error && <p role="status" className="rounded-lg border border-brand/30 bg-brand-bg px-4 py-3 text-sm text-brand-ink">Couldn't refresh — showing the last successful snapshot from {formatTime(board.updatedAt?.toISOString() ?? null)}.</p>}
+    {board.error && <p role="status" className="rounded-lg border border-brand/30 bg-brand-bg px-4 py-3 text-sm text-brand-ink">Não foi possível atualizar — exibindo o último retrato bem-sucedido das {formatTime(board.updatedAt?.toISOString() ?? null)}.</p>}
     <div className="studio-stats">
-      <StudioStat label="Working now" value={active} unit={`/ ${cards.length}`} note={<>{idle} idle · {offline} offline<br />{cards.length - withTarget} off / no target today</>} />
-      <StudioStat label="Hours today" value={formatDuration(todaySec)} note={<>{worked} staff with recorded time{delta && <><br />{delta}{trend.error && ' · last update'}</>}</>} />
-      <StudioStat label="Average today" value={worked ? formatDuration(todaySec / worked) : '—'} note={<>Across {worked} staff with time<br />{dailyTarget ? `${formatDuration(dailyTarget)} daily target` : 'Individual targets shown below'}</>} />
-      {hasDesigners && <StudioStat label="Designs finished" value={finished} note="Marked complete today" />}
-      <StudioStat label={!observed ? 'Monthly pace' : month!.paceSec < 0 ? 'Behind monthly pace' : 'Ahead of monthly pace'} value={observed ? formatDuration(Math.abs(month!.paceSec)) : '—'} tone={observed ? month!.paceSec < 0 ? 'warning' : 'ok' : undefined} note={trend.error ? 'Refresh failed · last update shown' : observed ? <>Counted from {formatDate(month!.trackedFrom!)}{month!.notObservedStaff > 0 && ` · ${month!.notObservedStaff} not counted yet`}</> : 'No finished day counted yet'} />
-      {isOwner && <StudioStat label="Open alerts" value={alerts.data?.openCount ?? '—'} tone={alerts.data?.openCount ? 'warning' : undefined} note={<Link to="/alerts" className="underline underline-offset-4">{alerts.error ? 'Refresh failed · view alerts ↗' : alerts.data?.rows[0]?.title ?? 'View alerts ↗'}</Link>} />}
+      <StudioStat label="Trabalhando agora" value={active} unit={`/ ${cards.length}`} note={<>{idle} ocioso{idle === 1 ? '' : 's'} · {offline} offline<br />{cards.length - withTarget} de folga / sem meta hoje</>} />
+      <StudioStat label="Horas hoje" value={formatDuration(todaySec)} note={<>{worked} {worked === 1 ? 'colaborador' : 'colaboradores'} com tempo registrado{delta && <><br />{delta}{trend.error && ' · última atualização'}</>}</>} />
+      <StudioStat label="Média hoje" value={worked ? formatDuration(todaySec / worked) : '—'} note={<>Entre {worked} {worked === 1 ? 'colaborador' : 'colaboradores'} com tempo<br />{dailyTarget ? `Meta diária de ${formatDuration(dailyTarget)}` : 'Metas individuais exibidas abaixo'}</>} />
+      {hasDesigners && <StudioStat label="Designs concluídos" value={finished} note="Marcados como concluídos hoje" />}
+      <StudioStat label={!observed ? 'Ritmo mensal' : month!.paceSec < 0 ? 'Abaixo do ritmo mensal' : 'Acima do ritmo mensal'} value={observed ? formatDuration(Math.abs(month!.paceSec)) : '—'} tone={observed ? month!.paceSec < 0 ? 'warning' : 'ok' : undefined} note={trend.error ? 'Falha ao atualizar · exibindo a última atualização' : observed ? <>Contabilizado desde {formatDate(month!.trackedFrom!)}{month!.notObservedStaff > 0 && ` · ${month!.notObservedStaff} ainda não ${month!.notObservedStaff === 1 ? 'contabilizado' : 'contabilizados'}`}</> : 'Nenhum dia concluído contabilizado ainda'} />
+      {isOwner && <StudioStat label="Alertas abertos" value={alerts.data?.openCount ?? '—'} tone={alerts.data?.openCount ? 'warning' : undefined} note={<Link to="/alerts" className="underline underline-offset-4">{alerts.error ? 'Falha ao atualizar · ver alertas ↗' : alerts.data?.rows[0]?.title ?? 'Ver alertas ↗'}</Link>} />}
     </div>
     <div className="studio-overview">
-      <Card title="Shape of the Day" hint="Team hours by hour · Dhaka time" padded={false}><DataPanel result={pulse}>{pulse.data && <DayPulse hours={pulse.data.hours} currentHour={dhakaHourNow()} />}</DataPanel></Card>
-      <Card title="Team Right Now" hint="Agent status at the last refresh" padded={false}>
+      <Card title="Ritmo do dia" hint="Horas da equipe por hora · horário de Brasília" padded={false}><DataPanel result={pulse}>{pulse.data && <DayPulse hours={pulse.data.hours} currentHour={dhakaHourNow()} />}</DataPanel></Card>
+      <Card title="Equipe agora" hint="Status do agente na última atualização" padded={false}>
         <StatusStrip cards={cards} />
-        <p className="studio-connection-note">Offline describes the agent connection, not whether someone worked.</p>
+        <p className="studio-connection-note">Offline indica a conexão do agente, não se a pessoa trabalhou.</p>
       </Card>
-      <Card title="Hours · Last 7 Days" hint="Solid line = usual target · dashed bars = not tracked" padded={false}><DataPanel result={trend}>{trend.data && <WeekBars days={trend.data.days} />}</DataPanel></Card>
+      <Card title="Horas · Últimos 7 dias" hint="Linha contínua = meta habitual · barras tracejadas = sem registro" padded={false}><DataPanel result={trend}>{trend.data && <WeekBars days={trend.data.days} />}</DataPanel></Card>
     </div>
     <div className="studio-detail-grid">
-      <Card title="Team Snapshot" hint={withTarget ? 'Today’s hours, targets and design progress · furthest along first' : 'Day off · recorded hours still count'} actions={<Link className="tap text-xs underline underline-offset-4" to="/worklog">View Worklog ↗</Link>} padded={false}>
+      <Card title="Resumo da equipe" hint={withTarget ? 'Horas, metas e progresso de designs de hoje · mais adiantados primeiro' : 'Folga · horas registradas ainda contam'} actions={<Link className="tap text-xs underline underline-offset-4" to="/worklog">Ver registro de trabalho ↗</Link>} padded={false}>
         <TeamTable cards={cards} />
       </Card>
       <div className="studio-detail-side">
-        {hasDesigners && <Card title="Designs Finished · Last 7 Days" hint="Whole team · today is still in progress" padded={false}><DataPanel result={trend}>{trend.data && <StudioWeek days={trend.data.days} metric="designs" />}</DataPanel></Card>}
-        <Card title="Where Today Went" hint="Whole team · counted app time only" padded={false}><DataPanel result={apps}>{apps.data && <TopApps usage={apps.data.apps} />}</DataPanel></Card>
-        <Card title="Fewest Hours" hint={trend.data ? `Least counted in the last ${trend.data.laggardDays} days` : 'Least counted recently'} padded={false}><DataPanel result={trend}>{trend.data && <FewestHours people={trend.data.laggards} days={trend.data.laggardDays} />}</DataPanel></Card>
+        {hasDesigners && <Card title="Designs concluídos · Últimos 7 dias" hint="Equipe inteira · hoje ainda está em andamento" padded={false}><DataPanel result={trend}>{trend.data && <StudioWeek days={trend.data.days} metric="designs" />}</DataPanel></Card>}
+        <Card title="Para onde foi o dia" hint="Equipe inteira · apenas tempo contabilizado em apps" padded={false}><DataPanel result={apps}>{apps.data && <TopApps usage={apps.data.apps} />}</DataPanel></Card>
+        <Card title="Menos horas" hint={trend.data ? `Menos tempo contabilizado nos últimos ${trend.data.laggardDays} dias` : 'Menos tempo contabilizado recentemente'} padded={false}><DataPanel result={trend}>{trend.data && <FewestHours people={trend.data.laggards} days={trend.data.laggardDays} />}</DataPanel></Card>
       </div>
     </div>
     <div className="studio-pair">
-      <Card title="Top Performers" hint={leaderWindow === '30d' ? 'Most hours counted in the last 30 days' : 'Most hours counted, all time'} padded={false} actions={<Tabs items={LEADER_WINDOWS} active={leaderWindow} onChange={setLeaderWindow} label="Top performers window" />}><DataPanel result={trend}>{trend.data && <TopPerformers leaders={leaderWindow === '30d' ? trend.data.leaders30 : trend.data.leaders} />}</DataPanel></Card>
-      <Card title="This Month" hint="Counted against the team target" padded={false}><DataPanel result={trend}>{month && <MonthCard month={month} />}</DataPanel></Card>
+      <Card title="Destaques" hint={leaderWindow === '30d' ? 'Mais horas contabilizadas nos últimos 30 dias' : 'Mais horas contabilizadas em todo o período'} padded={false} actions={<Tabs items={LEADER_WINDOWS} active={leaderWindow} onChange={setLeaderWindow} label="Período dos destaques" />}><DataPanel result={trend}>{trend.data && <TopPerformers leaders={leaderWindow === '30d' ? trend.data.leaders30 : trend.data.leaders} />}</DataPanel></Card>
+      <Card title="Este mês" hint="Contabilizado em relação à meta da equipe" padded={false}><DataPanel result={trend}>{month && <MonthCard month={month} />}</DataPanel></Card>
     </div>
 
   </>;
 
   return <Page><div className="studio-board">
     <div className="studio-board-head">
-      <div><h1>Your team, at a glance.</h1><p>{workDate ? `${formatDate(workDate)} · Asia/Dhaka` : 'Live Board · Asia/Dhaka'}</p></div>
-      {canViewBoard && <div className="studio-actions"><span className="studio-updated"><strong className={board.error ? 'text-idle-ink' : 'text-ok'}>{board.error ? 'STALE' : board.paused ? 'PAUSED' : board.data ? 'LIVE' : 'CONNECTING'}</strong>{board.updatedAt && ` · Updated ${formatTime(board.updatedAt.toISOString())}`}</span><Link className="tap text-xs underline underline-offset-4" to="/reports">Reports ↗</Link><Button onClick={refresh} disabled={board.loading}>{board.loading ? 'Refreshing…' : 'Refresh'}</Button><Link className="tap rounded-md border border-line bg-surface px-3 py-1.5 text-[13px] text-ink" to="/worklog">Open Worklog ↗</Link></div>}
+      <div><h1>Sua equipe, num relance.</h1><p>{workDate ? `${formatDate(workDate)} · horário de Brasília` : 'Painel ao vivo · horário de Brasília'}</p></div>
+      {canViewBoard && <div className="studio-actions"><span className="studio-updated"><strong className={board.error ? 'text-idle-ink' : 'text-ok'}>{board.error ? 'DESATUALIZADO' : board.paused ? 'PAUSADO' : board.data ? 'AO VIVO' : 'CONECTANDO'}</strong>{board.updatedAt && ` · Atualizado às ${formatTime(board.updatedAt.toISOString())}`}</span><Link className="tap text-xs underline underline-offset-4" to="/reports">Relatórios ↗</Link><Button onClick={refresh} disabled={board.loading}>{board.loading ? 'Atualizando…' : 'Atualizar'}</Button><Link className="tap rounded-md border border-line bg-surface px-3 py-1.5 text-[13px] text-ink" to="/worklog">Abrir registro de trabalho ↗</Link></div>}
     </div>
     {content}
-    <footer className="studio-footer"><span>{board.error ? 'Refresh failed' : board.paused ? 'Updates paused' : board.loading ? 'Refreshing snapshot…' : 'Refreshes every 15 seconds'}{board.updatedAt && ` · Last updated ${formatTime(board.updatedAt.toISOString())}`}</span>{canViewBoard && <Link to="/reports" className="underline underline-offset-4">Open reports ↗</Link>}</footer>
+    <footer className="studio-footer"><span>{board.error ? 'Falha ao atualizar' : board.paused ? 'Atualizações pausadas' : board.loading ? 'Atualizando retrato…' : 'Atualiza a cada 15 segundos'}{board.updatedAt && ` · Última atualização às ${formatTime(board.updatedAt.toISOString())}`}</span>{canViewBoard && <Link to="/reports" className="underline underline-offset-4">Abrir relatórios ↗</Link>}</footer>
   </div></Page>;
 }
 
@@ -108,8 +108,8 @@ function StudioStat({ label, value, unit, note, tone }: { label: string; value: 
 
 // প্রতিটা স্বাধীন ডেটা-উৎসের ব্যর্থতা দেখায়; পুরোনো সফল উত্তর মুছে দেয় না।
 function DataPanel({ result, children }: { result: Pick<ApiResult<unknown>, 'data' | 'error' | 'reload'>; children: ReactNode }) {
-  if (!result.data) return <div className="p-5">{result.error ? <ErrorBox error={result.error} retry={result.reload} /> : <Loading label="Loading summary…" />}</div>;
-  return <>{result.error && <p role="status" className="px-5 pb-3 text-xs text-idle-ink">Couldn’t refresh this summary. Showing its last successful update. <button type="button" onClick={result.reload} className="tap underline">Retry</button></p>}{children}</>;
+  if (!result.data) return <div className="p-5">{result.error ? <ErrorBox error={result.error} retry={result.reload} /> : <Loading label="Carregando resumo…" />}</div>;
+  return <>{result.error && <p role="status" className="px-5 pb-3 text-xs text-idle-ink">Não foi possível atualizar este resumo. Exibindo a última atualização bem-sucedida. <button type="button" onClick={result.reload} className="tap underline">Tentar novamente</button></p>}{children}</>;
 }
 
 function StudioWeek({ days, metric }: { days: TrendDay[]; metric: 'designs' | 'hours' }) {
@@ -118,17 +118,17 @@ function StudioWeek({ days, metric }: { days: TrendDay[]; metric: 'designs' | 'h
   const labelOf = (day: TrendDay) => metric === 'designs' ? `${day.designsFinished}` : formatDuration(day.workedSec);
   const peak = Math.max(...days.filter((day) => day.tracked).map(valueOf), 1);
   const shown = days.find((day) => day.date === selected);
-  if (!days.length) return <p className="p-5 text-sm text-ink-2">No daily history yet.</p>;
+  if (!days.length) return <p className="p-5 text-sm text-ink-2">Ainda não há histórico diário.</p>;
   const tracked = days.filter((day) => day.tracked);
   return <div className="studio-chart">
-    <div className="studio-chart-columns" aria-label={metric === 'designs' ? 'Completed designs by day' : 'Active hours by day'}>
-      {days.map((day) => <button type="button" key={day.date} className="studio-chart-day" onMouseEnter={() => setSelected(day.date)} onFocus={() => setSelected(day.date)} onClick={() => setSelected(day.date)} aria-label={`${formatDate(day.date)}: ${day.tracked ? `${labelOf(day)} ${metric === 'designs' ? 'designs finished' : 'active time'}${day.expectedStaff === 0 ? ', day off' : ''}` : 'not tracked yet'}`}>
+    <div className="studio-chart-columns" aria-label={metric === 'designs' ? 'Designs concluídos por dia' : 'Horas ativas por dia'}>
+      {days.map((day) => <button type="button" key={day.date} className="studio-chart-day" onMouseEnter={() => setSelected(day.date)} onFocus={() => setSelected(day.date)} onClick={() => setSelected(day.date)} aria-label={`${formatDate(day.date)}: ${day.tracked ? `${labelOf(day)} ${metric === 'designs' ? 'designs concluídos' : 'de tempo ativo'}${day.expectedStaff === 0 ? ', folga' : ''}` : 'ainda sem registro'}`}>
         <span className="studio-chart-value">{day.tracked ? labelOf(day) : '—'}</span>
         <span className={`studio-chart-bar${day.tracked ? '' : ' is-untracked'}`} style={{ height: day.tracked ? `${Math.max(2, valueOf(day) / peak * 135)}px` : '35px' }} />
       </button>)}
     </div>
     <div className="studio-chart-dates" aria-hidden>{days.map((day) => <span key={day.date}>{weekdayOf(day.date).slice(0, 3)}<br />{Number(day.date.slice(-2))}</span>)}</div>
-    <p className="studio-chart-total"><strong>{tracked.length ? tracked.reduce((sum, day) => sum + day.designsFinished, 0) : '—'}</strong> designs finished · {tracked.length} of {days.length} days tracked</p>
-    <p className="studio-chart-note" aria-live="polite">{shown ? `${formatDateShort(shown.date)} · ${shown.tracked ? `${labelOf(shown)} ${metric === 'designs' ? 'finished' : 'active'}${shown.expectedStaff === 0 ? ' · day off' : ''}` : 'not tracked yet'}` : 'Today is still in progress. Dashed bars mean not tracked yet.'}</p>
+    <p className="studio-chart-total"><strong>{tracked.length ? tracked.reduce((sum, day) => sum + day.designsFinished, 0) : '—'}</strong> designs concluídos · {tracked.length} de {days.length} dias registrados</p>
+    <p className="studio-chart-note" aria-live="polite">{shown ? `${formatDateShort(shown.date)} · ${shown.tracked ? `${labelOf(shown)} ${metric === 'designs' ? 'concluídos' : 'ativo'}${shown.expectedStaff === 0 ? ' · folga' : ''}` : 'ainda sem registro'}` : 'Hoje ainda está em andamento. Barras tracejadas indicam dias ainda sem registro.'}</p>
   </div>;
 }

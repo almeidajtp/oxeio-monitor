@@ -112,7 +112,7 @@ export function Lightbox({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`${item.fullName}, screenshot at ${formatTime(item.capturedAt)}`}
+      aria-label={`${item.fullName}, captura de tela às ${formatTime(item.capturedAt)}`}
       tabIndex={-1}
       className="fixed inset-0 z-50 flex flex-col bg-black/85 outline-none"
     >
@@ -138,10 +138,10 @@ export function Lightbox({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label="Fechar"
           className="ml-auto rounded-md border border-white/20 px-2.5 py-1.5 text-xs text-white/85 transition hover:border-brand hover:text-white focus:outline-none focus:ring-2 focus:ring-brand/40"
         >
-          Close ✕
+          Fechar ✕
         </button>
       </header>
 
@@ -156,10 +156,10 @@ export function Lightbox({
       >
         {dead ? (
           <p className="max-w-sm text-center text-[13px] text-white/70">
-            Image no longer available
+            Imagem não está mais disponível
             <span className="mt-1 block text-[11.5px] text-white/45">
-              The expired link was fetched again, but the file still wasn't
-              there.
+              O link expirado foi renovado, mas o arquivo continuava
+              indisponível.
             </span>
           </p>
         ) : (
@@ -176,7 +176,7 @@ export function Lightbox({
               //    চেপে মনে হতো কিছুই বদলায়নি।
               key={src}
               src={src}
-              alt={`${item.fullName}, screenshot at ${formatTime(item.capturedAt)}`}
+              alt={`${item.fullName}, captura de tela às ${formatTime(item.capturedAt)}`}
               decoding="async"
               onLoad={() => {
                 setLoadedSrc(src);
@@ -219,7 +219,7 @@ export function Lightbox({
           disabled={!hasPrev}
           className={NAV_BUTTON}
         >
-          ◀ Previous
+          ◀ Anterior
         </button>
         <button
           type="button"
@@ -227,7 +227,7 @@ export function Lightbox({
           disabled={!hasNext}
           className={NAV_BUTTON}
         >
-          Next ▶
+          Próxima ▶
         </button>
 
         <span className="num text-[11.5px] text-white/55">
@@ -238,8 +238,8 @@ export function Lightbox({
           {/* ⭐ স্লট আর তোলার সময় আলাদা করে দেখানো — এটাই বোঝায় ছবিটা ৫
               মিনিটের ঘরে **এলোমেলো মুহূর্তে** তোলা, ঘড়ি ধরে নয় (§ ২.৩) */}
           <span>
-            Slot <span className="num">{formatTime(item.slotStart)}</span> ·
-            captured{' '}
+            Intervalo <span className="num">{formatTime(item.slotStart)}</span> ·
+            capturada às{' '}
             <span className="num">{formatTime(item.capturedAt)}</span>
           </span>
           {item.monitorIndex > 0 && (
@@ -265,7 +265,7 @@ export function Lightbox({
           {item.activeApp ?? '—'}
           {item.activeTitle ? ` · ${item.activeTitle}` : ''}
           <span className="ml-2 hidden sm:inline">
-            ← → previous/next · Esc to close
+            ← → anterior/próxima · Esc para fechar
           </span>
         </p>
       </footer>

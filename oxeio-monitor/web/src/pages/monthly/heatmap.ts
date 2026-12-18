@@ -331,7 +331,7 @@ export function buildMonthGrid(
 
   rows.sort(
     sort === 'name'
-      ? (a, b) => a.fullName.localeCompare(b.fullName, 'bn')
+      ? (a, b) => a.fullName.localeCompare(b.fullName, 'pt-BR')
       : (a, b) => a.paceHours - b.paceHours,
   );
 

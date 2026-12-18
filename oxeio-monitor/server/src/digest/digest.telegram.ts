@@ -1,5 +1,6 @@
 import type { DesignView } from '../summary/design.rules';
 import type { Digest, DigestRow } from './digest.math';
+import { WORK_TZ_LABEL } from '../agent/util/dhaka-time';
 
 /**
  * **দৈনিক রিপোর্ট — টেলিগ্রামের নিজস্ব চেহারা** *(১৮ আগস্ট ২০২৬)*।
@@ -131,7 +132,7 @@ export function telegramDigest(
 
   const out: string[] = [
     `${orgName} · Daily report`,
-    `${digest.workDate} · ${extras.atTime} Dhaka`,
+    `${digest.workDate} · ${extras.atTime} ${WORK_TZ_LABEL}`,
     '',
     `Worked today   ${hm(totals.hoursToday)}`,
     `Staff          ${totals.workedToday} of ${totals.employees} worked`,

@@ -60,7 +60,7 @@ export function ShotLightbox({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Latest screenshot of ${card.fullName}`}
+        aria-label={`Última captura de tela de ${card.fullName}`}
         // ⚠️ ভেতরে ক্লিক করলে যেন বন্ধ না হয় — ছবিটা দেখতে গিয়ে ভুল করে
         //    মোডাল বন্ধ হয়ে যাওয়াটা বিরক্তিকর।
         onClick={(e) => e.stopPropagation()}
@@ -89,12 +89,12 @@ export function ShotLightbox({
           </div>
 
           <div className="flex items-center gap-2">
-            <Button onClick={onRefresh}>Fetch again</Button>
+            <Button onClick={onRefresh}>Buscar novamente</Button>
             <button
               ref={closeRef}
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label="Fechar"
               className="rounded-md border border-line bg-surface px-2.5 py-1.5 text-[13px] text-ink-2 transition hover:border-brand hover:text-ink focus:outline-none focus:ring-2 focus:ring-brand/30"
             >
               ✕
@@ -105,21 +105,21 @@ export function ShotLightbox({
         <div className="min-h-0 flex-1 overflow-auto bg-paper">
           {!shot ? (
             <p className="px-6 py-14 text-center text-sm text-ink-3">
-              This shot is no longer in the latest set. Every shot from the day
-              is on the Screenshots page.
+              Esta captura não está mais no conjunto recente. Todas as capturas do
+              dia estão na página Capturas de tela.
             </p>
           ) : broken ? (
             <div className="px-6 py-14 text-center">
-              <p className="text-sm text-ink-2">Link expired (5 minutes)</p>
+              <p className="text-sm text-ink-2">Link expirado (5 minutos)</p>
               <p className="mt-1 text-xs text-ink-3">
-                Image links are made to be short-lived — “Fetch again” gets a
-                fresh one.
+                Os links das imagens expiram rápido — “Buscar novamente” gera um
+                novo.
               </p>
             </div>
           ) : (
             <img
               src={shot.fullUrl}
-              alt={`Latest screenshot of ${card.fullName}`}
+              alt={`Última captura de tela de ${card.fullName}`}
               onError={() => setBroken(true)}
               /**
                * ⚠️⚠️ আগে ছিল `h-auto w-full` — **কোনো সীমাই ছিল না**।

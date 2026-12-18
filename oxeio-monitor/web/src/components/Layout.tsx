@@ -8,6 +8,7 @@ import { Wordmark } from './Brand';
 import '../studio.css';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ThemeToggle } from './ThemeToggle';
+import { WORK_TZ_OFFSET_MIN } from '../lib/format';
 
 /**
  * নেভের ব্যাজের তাল — বোর্ডের pulse-এর মতোই ধীরে।
@@ -84,7 +85,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   {
     to: '/',
-    label: 'Live Board',
+    label: 'Painel ao vivo',
     end: true,
     roles: ['owner', 'manager'],
   },
@@ -192,9 +193,9 @@ const NAV: NavItem[] = [
    */
   {
     to: '/me',
-    label: 'My data',
+    label: 'Meus dados',
     roles: ['manager', 'researcher', 'employee'],
-    section: 'Team',
+    section: 'Equipe',
   },
   /**
    * ⭐ মকআপ ক-এর সাইডবারে Live Board-এর ঠিক পরেই।
@@ -209,19 +210,19 @@ const NAV: NavItem[] = [
    * এখানেও লাগে — নইলে তাঁদের পর্দায় "Targets" ভাগটা কখনো বন্ধই হতো না।
    * ⭐ দুটোর একটাই দেখা যায়, তাই শিরোনাম দুবার বসে না।
    */
-  { to: '/staff', label: 'Staff', roles: ['owner', 'manager'], section: 'Team' },
+  { to: '/staff', label: 'Equipe', roles: ['owner', 'manager'], section: 'Equipe' },
   /** ⚠️ গবেষক ও ডিজাইনার এখানে **নিজেরটাই** দেখেন — সার্ভার স্কোপ করে দেয় */
   {
     to: '/screenshots',
-    label: 'Screenshots',
+    label: 'Capturas de tela',
     roles: ['owner', 'manager', 'researcher', 'employee'],
   },
   /**
    * ⚠️ শুধু "Monthly" — "Monthly progress" নয়। নেভের সব ট্যাব এক-দুই শব্দে,
    *    আর ৩৭৫px-এ লম্বা লেবেলগুলোই প্রথমে সারিটাকে স্ক্রল করায়।
    */
-  { to: '/monthly', label: 'Monthly', roles: ['owner', 'manager'] },
-  { to: '/reports', label: 'Reports', roles: ['owner', 'manager'] },
+  { to: '/monthly', label: 'Mensal', roles: ['owner', 'manager'] },
+  { to: '/reports', label: 'Relatórios', roles: ['owner', 'manager'] },
   /**
    * ⭐ **R21 — জামানত।** Monthly ও Reports-এর ঠিক পরে, কারণ তিনটেই একই
    * প্রশ্নের দিক: **টাকা কোথায় দাঁড়িয়ে আছে।**
@@ -237,7 +238,7 @@ const NAV: NavItem[] = [
    * ⚠️ owner-only — অ্যালার্টে হোস্টনেম, কর্মীর নাম আর ডিভাইসের অবস্থা
    * একসাথে থাকে (§ ৪.৩)। ম্যানেজারকে ব্যাজটাও দেখানো হয় না।
    */
-  { to: '/alerts', label: 'Alerts', roles: ['owner'], section: 'Oversight' },
+  { to: '/alerts', label: 'Alertas', roles: ['owner'], section: 'Supervisão' },
   // ⚠️ owner-only — `App.tsx`-এ রুটটাও শুধু owner-এর জন্যই বসে
   // ⭐ ম্যানেজারও ঢোকেন *(১৫ আগস্ট)* — Staff · Categories · Policies &
   //    holidays, এই তিনটে ট্যাব তাঁর। বাকিগুলো `SettingsPage` নিজেই
@@ -252,11 +253,17 @@ const NAV: NavItem[] = [
    */
   {
     to: '/security',
-    label: 'Security',
+    label: 'Segurança',
     roles: ['owner', 'manager', 'researcher', 'employee'],
   },
-  { to: '/settings', label: 'Settings', roles: ['owner', 'manager'] },
+  { to: '/settings', label: 'Configurações', roles: ['owner', 'manager'] },
 ];
+
+/**
+ * Vociem pilot: modules from the original design-studio client (design
+ * targets, worklog, deposits) are hidden from the menu. Routes stay intact.
+ */
+const HIDDEN_IN_PILOT = new Set(['/worklog', '/targets', '/targets/all', '/targets/review', '/deposits']);
 
 /**
  * ⚠️ ভূমিকার নাম **সার্ভারের `role` মান নয়**, পর্দার লেখা। `employee` →
@@ -271,10 +278,10 @@ const NAV: NavItem[] = [
  *    রিফ্রেশ হয় ৩০ সেকেন্ডে — ঘড়িটা তখন ডেটার চেয়ে তাজা দেখাত।
  */
 function dhakaStamp(): string {
-  const d = new Date(Date.now() + 6 * 3600_000);
+  const d = new Date(Date.now() + WORK_TZ_OFFSET_MIN * 60_000);
   const iso = d.toISOString();
   const [y, m, day] = iso.slice(0, 10).split('-');
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   return `${Number(day)} ${MONTHS[Number(m) - 1]} ${y} · ${iso.slice(11, 16)}`;
 }
 
@@ -286,10 +293,10 @@ function dhakaStamp(): string {
  * ⭐ এখন enum বাড়লে এখানেই এরর হবে।
  */
 const ROLE_LABEL: Record<Role, string> = {
-  owner: 'Owner',
-  manager: 'Manager',
-  researcher: 'Researcher',
-  employee: 'Staff',
+  owner: 'Administrador',
+  manager: 'Gestor',
+  researcher: 'Pesquisador',
+  employee: 'Colaborador',
 };
 
 export function Layout() {
@@ -315,6 +322,7 @@ export function Layout() {
   const nav = user
     ? NAV.filter(
         (item) =>
+          !HIDDEN_IN_PILOT.has(item.to) &&
           item.roles.includes(user.role) && (item.when?.(user) ?? true),
       ).map((item) =>
         item.to === '/alerts'
@@ -324,15 +332,15 @@ export function Layout() {
     : [];
 
   const currentPage = [...nav].sort((a, b) => b.to.length - a.to.length)
-    .find((item) => item.to === '/' ? pathname === '/' : pathname === item.to || pathname.startsWith(`${item.to}/`))?.label ?? 'Workspace';
+    .find((item) => item.to === '/' ? pathname === '/' : pathname === item.to || pathname.startsWith(`${item.to}/`))?.label ?? 'Início';
   const initials = user?.fullName.split(/\s+/).slice(0, 2).map((part) => part[0]).join('') ?? '';
 
   return (
     <div className="studio-shell">
       <aside className="studio-sidebar">
-        <div className="studio-brand"><Wordmark /><small>Workforce<br />Monitor</small></div>
-        <nav className="studio-nav" aria-label="Sections">
-          <div className="studio-nav-label">Workspace</div>
+        <div className="studio-brand"><Wordmark /><small>Produtividade<br />Vociem</small></div>
+        <nav className="studio-nav" aria-label="Seções">
+          <div className="studio-nav-label">Início</div>
           {nav.map((item) => (
             <div key={item.to}>
               {item.section && <div className="studio-nav-label">{item.section}</div>}
@@ -352,14 +360,14 @@ export function Layout() {
       </aside>
       <div className="studio-workspace">
         <header className="studio-topbar">
-          <div><span className="text-ink-2">Workspace / </span><span>{currentPage}</span></div>
+          <div><span className="text-ink-2">Início / </span><span>{currentPage}</span></div>
           <div className="studio-topbar-actions">
-            <span className="studio-topbar-time text-ink-2">Dhaka · {dhakaStamp()}</span>
+            <span className="studio-topbar-time text-ink-2">Brasília · {dhakaStamp()}</span>
             <ThemeToggle />
-            <button type="button" onClick={() => void signOut()} className="tap px-3 py-1.5 text-xs">Sign out</button>
+            <button type="button" onClick={() => void signOut()} className="tap px-3 py-1.5 text-xs">Sair</button>
           </div>
         </header>
-        <nav className="studio-mobile-nav" aria-label="Mobile sections">
+        <nav className="studio-mobile-nav" aria-label="Seções (celular)">
           {nav.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className="studio-nav-link">
               {item.label}

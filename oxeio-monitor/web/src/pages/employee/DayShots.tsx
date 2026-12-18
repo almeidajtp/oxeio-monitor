@@ -41,7 +41,7 @@ export function DayShots({
     [employeeId, date, nonce],
   );
 
-  if (loading && !data) return <Loading label="Loading screenshots…" />;
+  if (loading && !data) return <Loading label="Carregando capturas de tela…" />;
   if (error) return <ErrorBox error={error} retry={reload} />;
 
   const items = data?.items ?? [];
@@ -49,14 +49,14 @@ export function DayShots({
   if (items.length === 0) {
     return (
       <Card
-        title="Screenshots"
-        hint="One per 5-minute slot · 07:00–23:00 only"
+        title="Capturas de tela"
+        hint="Uma a cada 5 minutos · só das 07:00 às 23:00"
       >
         <Empty
-          title="No screenshots for this day"
+          title="Nenhuma captura de tela neste dia"
           // ⚠️ "কিছু নেই" বললে মনে হতো সিস্টেম ভাঙা। তিনটে **স্বাভাবিক**
           //    কারণই এখানে লেখা, যাতে কেউ অকারণে আইটিকে না ডাকে।
-          hint="Pictures are only taken while someone is working, and only between 07:00 and 23:00. A day off or an idle day has none."
+          hint="As capturas só são feitas enquanto a pessoa está trabalhando, e apenas entre 07:00 e 23:00. Dias de folga ou ociosos não têm nenhuma."
         />
       </Card>
     );
@@ -65,8 +65,8 @@ export function DayShots({
   return (
     <>
       <Card
-        title="Screenshots"
-        hint={`${data?.total ?? items.length} this day · click to enlarge`}
+        title="Capturas de tela"
+        hint={`${data?.total ?? items.length} neste dia · clique para ampliar`}
       >
         {/* ⚠️ প্রথম পাতাটাই দেখানো হয় — একদিনে ১৯২টা পর্যন্ত ছবি হতে পারে
             (১৬ ঘণ্টা × ১২)। সব একসাথে আনলে audit log-ও ভরত, ব্রাউজারও বসত।
@@ -84,8 +84,8 @@ export function DayShots({
 
         {data && data.total > items.length && (
           <p className="mt-3 text-[11.5px] text-ink-3">
-            Showing the first {items.length} of {data.total} — open the
-            Screenshots page for the rest.
+            Mostrando as primeiras {items.length} de {data.total} — abra a
+            página Capturas de tela para ver o resto.
           </p>
         )}
       </Card>
@@ -125,12 +125,12 @@ function Thumb({
         // ⚠️ signed URL ৫ মিনিটে মরে (I07)। ভাঙা আইকনের বদলে কারণটা লেখা —
         //    নইলে দশ মিনিট খোলা রাখা ট্যাবে সব ছবি নীরবে ভাঙা দেখাত।
         <span className="grid aspect-video place-items-center px-1 text-center text-[10px] text-ink-3">
-          Picture is gone
+          Imagem expirada
         </span>
       ) : (
         <img
           src={urls.urlOf(shot, 'thumb')}
-          alt={`Screen at ${formatTime(shot.capturedAt)}`}
+          alt={`Tela às ${formatTime(shot.capturedAt)}`}
           loading="lazy"
           onError={() => urls.reportError(shot, 'thumb')}
           onLoad={() => urls.reportLoad(shot, 'thumb')}

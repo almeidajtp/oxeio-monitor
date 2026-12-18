@@ -10,8 +10,8 @@ import { dayDuty } from './roster';
 
 /** স্ট্রিপে ও তালিকায় একই ক্রম — চোখ একবার শিখলে দ্বিতীয়বার খুঁজতে হয় না */
 const ORDER: { status: LiveStatus; label: string }[] = [
-  { status: 'active', label: 'Working' },
-  { status: 'idle', label: 'Idle' },
+  { status: 'active', label: 'Trabalhando' },
+  { status: 'idle', label: 'Ocioso' },
   { status: 'offline', label: 'Offline' },
 ];
 
@@ -73,7 +73,7 @@ export function StatusStrip({ cards }: { cards: LiveCard[] }) {
         <li
           key={c.status}
           className="flex items-center gap-3 px-4 py-2"
-          title={`${c.label} — ${c.n} of ${total}`}
+          title={`${c.label} — ${c.n} de ${total}`}
         >
           <span className="flex min-w-24 shrink-0 items-center gap-1.5 text-[12.5px] text-ink-2">
             <StatusDot status={c.status} />
@@ -201,14 +201,14 @@ export function TargetBars({ cards }: { cards: LiveCard[] }) {
                   tone={bonus ? 'ok' : 'auto'}
                   ariaLabel={
                     bonus
-                      ? `${card.fullName} — worked on a day off, against a normal day`
-                      : `${card.fullName} — today's target`
+                      ? `${card.fullName} — trabalhou na folga, comparado a um dia normal`
+                      : `${card.fullName} — meta de hoje`
                   }
                 />
               ) : (
                 <div
                   className="h-1.5 rounded-full bg-line/60"
-                  title="Weekly off or holiday — nothing is expected today"
+                  title="Folga semanal ou feriado — nada é esperado hoje"
                 />
               )}
             </div>
@@ -219,7 +219,7 @@ export function TargetBars({ cards }: { cards: LiveCard[] }) {
               </span>
               {/* `w-9` — শতাংশগুলো ডানদিকে এক রেখায় বসানোর জন্য */}
               <span className="num w-9 text-[11px] text-ink-3">
-                {pct === null ? 'off' : `${pct}%`}
+                {pct === null ? 'folga' : `${pct}%`}
               </span>
             </div>
           </li>

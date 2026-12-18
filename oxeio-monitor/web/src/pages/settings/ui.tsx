@@ -36,11 +36,11 @@ const INPUT =
  */
 export function messageOf(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.status === 403) return "You don't have access";
+    if (error.status === 403) return "Você não tem acesso";
     return error.message;
   }
   if (error instanceof Error) return error.message;
-  return 'Something went wrong';
+  return 'Algo deu errado';
 }
 
 /**
@@ -220,8 +220,8 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
-              title="Close"
+              aria-label="Fechar"
+              title="Fechar"
               className="rounded-md border border-line px-2 py-1 text-[13px] text-ink-2 transition hover:border-brand hover:text-ink focus:outline-none focus:ring-2 focus:ring-brand/30"
             >
               ✕
@@ -582,7 +582,7 @@ export function FilterChip({
       <button
         type="button"
         onClick={onClear}
-        aria-label="Remove filter"
+        aria-label="Remover filtro"
         className="rounded-full px-1 leading-none transition hover:text-ink focus:outline-none focus:ring-2 focus:ring-brand/30"
       >
         ✕
@@ -607,8 +607,8 @@ export function ConfirmDialog({
   confirmLabel,
   tone = 'danger',
   withReason = false,
-  reasonLabel = 'Reason',
-  reasonHint = 'At least 3 characters — this is what the audit log will keep',
+  reasonLabel = 'Motivo',
+  reasonHint = 'Pelo menos 3 caracteres — é isso que ficará no log de auditoria',
   extra,
   busy,
   error,
@@ -641,15 +641,15 @@ export function ConfirmDialog({
       footer={
         <>
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             tone={tone}
             disabled={busy || tooShort}
             onClick={() => onConfirm(reason.trim())}
-            title={tooShort ? 'Write a reason (at least 3 characters)' : undefined}
+            title={tooShort ? 'Escreva um motivo (pelo menos 3 caracteres)' : undefined}
           >
-            {busy ? 'Please wait…' : confirmLabel}
+            {busy ? 'Aguarde…' : confirmLabel}
           </Button>
         </>
       }
@@ -733,14 +733,14 @@ export function SecretModal({
       onClose={onClose}
       footer={
         <Button tone="primary" disabled={!saved} onClick={onClose}>
-          Close
+          Fechar
         </Button>
       }
     >
       <div className="space-y-3">
         <Notice tone="attention">
-          This {label} will not be shown again — the server keeps only its
-          hash. Copy it now.
+          Isto ({label}) não será exibido novamente — o servidor guarda apenas
+          o hash. Copie agora.
         </Notice>
 
         <div className="rounded-lg border border-line bg-paper px-4 py-4 text-center">
@@ -751,13 +751,13 @@ export function SecretModal({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={copy}>Copy</Button>
+          <Button onClick={copy}>Copiar</Button>
           {copyState === 'ok' && (
-            <span className="text-xs text-ink-3">Copied</span>
+            <span className="text-xs text-ink-3">Copiado</span>
           )}
           {copyState === 'failed' && (
             <span className="text-xs text-brand-ink">
-              Could not copy — select the text and copy it by hand
+              Não foi possível copiar — selecione o texto e copie manualmente
             </span>
           )}
         </div>
@@ -771,7 +771,7 @@ export function SecretModal({
             onChange={(e) => setSaved(e.target.checked)}
             className="mt-0.5 accent-brand"
           />
-          <span>I have copied or written down the {label}</span>
+          <span>Copiei ou anotei: {label}</span>
         </label>
       </div>
     </Modal>

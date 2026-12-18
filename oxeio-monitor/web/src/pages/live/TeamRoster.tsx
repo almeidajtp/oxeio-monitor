@@ -93,7 +93,7 @@ export function TeamRoster({
   const columns: Column<LiveCard>[] = [
     {
       key: 'person',
-      header: `Staff · ${rows.length}`,
+      header: `Equipe · ${rows.length}`,
       className: 'min-w-[190px]',
       render: (c) => (
         <Link
@@ -106,7 +106,7 @@ export function TeamRoster({
     },
     {
       key: 'today',
-      header: 'Today',
+      header: 'Hoje',
       align: 'right',
       className: 'min-w-[140px]',
       render: (c) => <TodayCell card={c} />,
@@ -140,14 +140,14 @@ export function TeamRoster({
       key: 'month',
       /* ⚠️ "/ 208h" হেডারে লেখা যাবে না — টার্গেট কর্মীভেদে আলাদা ও
          proration-নির্ভর (G37), তাই সংখ্যাটা প্রতিটা সারিতেই থাকতে হবে */
-      header: 'This month',
+      header: 'Este mês',
       align: 'right',
       className: 'hidden min-w-[150px] sm:table-cell',
       render: (c) => <MonthCell card={c} />,
     },
     {
       key: 'screen',
-      header: 'Screen',
+      header: 'Tela',
       /* ⚠️ ছোট পর্দায় প্রথমে এটাই যায় — ৬৪px ছবিতে এমনিতেও কিছু পড়া যায় না */
       className: 'hidden w-[84px] lg:table-cell',
       render: (c) => (
@@ -160,7 +160,7 @@ export function TeamRoster({
     },
     {
       key: 'seen',
-      header: 'Last seen',
+      header: 'Visto por último',
       className: 'hidden whitespace-nowrap md:table-cell',
       render: (c) => (
         <span className="text-[12px] text-ink-3">{heartbeatLabel(c)}</span>
@@ -179,11 +179,11 @@ export function TeamRoster({
   return (
     <div className="space-y-3">
       <SectionHead
-        title="Who is on the clock"
+        title="Quem está trabalhando"
         hint={
           withTarget === 0
-            ? 'A day off for everyone — anything done today still counts toward the month'
-            : "Ordered by employee code — never by hours. This is not a ranking."
+            ? 'Folga para todos — o que for feito hoje ainda conta para o mês'
+            : "Ordenado pelo código do colaborador — nunca por horas. Isto não é um ranking."
         }
       />
 
@@ -204,7 +204,7 @@ export function TeamRoster({
           i === restingAt && restingAt > 0 ? (
             <div>
               <div className="text-[11px] font-medium uppercase tracking-wider text-ink-3">
-                Not working · {restingCount}
+                Fora do expediente · {restingCount}
               </div>
               {/*
                 ⚠️ এই বাক্যটা সাজসজ্জা নয়। এটা না থাকলে নিচের ধূসর সারিগুলো
@@ -212,7 +212,7 @@ export function TeamRoster({
                    যাওয়াটাই স্বাভাবিক, আর তাতে ঠিক করার মতো কিছুই নেই।
               */}
               <div className="text-[12px] text-ink-3">
-                Off the clock is normal — the agent is healthy, nothing to fix.
+                Estar fora do expediente é normal — o agente está funcionando, nada a corrigir.
               </div>
             </div>
           ) : null
@@ -221,7 +221,7 @@ export function TeamRoster({
 
       {rows.length === 0 && (
         <p className="py-8 text-center text-sm text-ink-3">
-          Nobody has been added to the team yet.
+          Ninguém foi adicionado à equipe ainda.
         </p>
       )}
 
@@ -232,15 +232,15 @@ export function TeamRoster({
            সেখানে worked সেকেন্ড **যোগফল**, UNION নয়।
       */}
       <Caveat>
-        When one person runs more than one PC at the same time, that stretch is
-        counted twice, so hours can read a little high. An overlap longer than
-        15 minutes raises its own alert.
+        Quando uma pessoa usa mais de um PC ao mesmo tempo, esse trecho é
+        contado duas vezes, então as horas podem aparecer um pouco acima. Uma
+        sobreposição maior que 15 minutos gera um alerta próprio.
       </Caveat>
 
       {/* ⚠️ ছবি আনতে না পারা পাতা ভেঙে যাওয়া নয় — তাই ছোট করে, আলাদা করে */}
       {shots.error && !shots.data && (
         <p className="mt-2 text-xs text-ink-3">
-          Screenshots couldn&rsquo;t be loaded — the Screen column stays empty.
+          Não foi possível carregar as capturas de tela — a coluna Tela fica vazia.
         </p>
       )}
 
@@ -283,16 +283,16 @@ function CountsStrip({
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-3">
       <span>
-        <span className="num font-medium text-ink-2">{working}</span> working
+        <span className="num font-medium text-ink-2">{working}</span> trabalhando
       </span>
       <span className="text-line">·</span>
       <span>
-        <span className="num font-medium text-ink-2">{resting}</span> not
-        working
+        <span className="num font-medium text-ink-2">{resting}</span> fora do
+        expediente
       </span>
       <span className="text-line">·</span>
       <span>
-        <span className="num font-medium text-ink-2">{total}</span> on the team
+        <span className="num font-medium text-ink-2">{total}</span> na equipe
       </span>
       {/* ⚠️ শূন্য হলে লাইনটাই নেই — "0 problems" লেখা মানে রোজ একটা
           অ-খবরকে খবরের জায়গা দেওয়া */}
@@ -300,8 +300,8 @@ function CountsStrip({
         <>
           <span className="text-line">·</span>
           <span className="text-idle-ink">
-            <span className="num font-medium">{noAgent}</span> without a working
-            agent
+            <span className="num font-medium">{noAgent}</span> sem agente
+            funcionando
           </span>
         </>
       )}
@@ -348,8 +348,8 @@ function TodayCell({ card }: { card: LiveCard }) {
           {hasTarget
             ? `/ ${targetText(card.dailyTargetSec)}`
             : duty === 'leave'
-              ? 'on leave'
-              : 'day off'}
+              ? 'de licença'
+              : 'folga'}
         </span>
       </div>
 
@@ -389,14 +389,14 @@ function MonthCell({ card }: { card: LiveCard }) {
           kind="unknown"
           value={0}
           max={card.monthTargetSec}
-          ariaLabel="This month"
+          ariaLabel="Este mês"
           className="mt-1.5"
         />
       ) : (
         <ProgressBar
           value={card.monthWorkedSec}
           max={card.monthTargetSec}
-          ariaLabel="This month"
+          ariaLabel="Este mês"
           className="mt-1.5 opacity-70"
         />
       )}
@@ -423,7 +423,7 @@ function ShotThumb({
     return (
       <div
         className="h-10 w-16 rounded border border-dashed border-line"
-        title="No screenshot yet today"
+        title="Nenhuma captura de tela hoje ainda"
       />
     );
   }
@@ -432,7 +432,7 @@ function ShotThumb({
     <button
       type="button"
       onClick={onOpen}
-      title={`Latest screenshot of ${card.fullName}`}
+      title={`Última captura de tela de ${card.fullName}`}
       className="block h-10 w-16 overflow-hidden rounded border border-line transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
     >
       <img
@@ -463,11 +463,11 @@ function heartbeatLabel(card: LiveCard): string {
 
   switch (card.agentPresence) {
     case 'switched_off':
-      return 'Agent switched off';
+      return 'Agente desligado';
     case 'never_installed':
-      return 'No agent yet';
+      return 'Sem agente ainda';
     default:
-      return 'Never checked in';
+      return 'Nunca se conectou';
   }
 }
 

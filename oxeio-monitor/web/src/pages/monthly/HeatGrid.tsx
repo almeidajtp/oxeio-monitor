@@ -46,9 +46,9 @@ const OFF_PATTERN: CSSProperties = {
 };
 
 const DAY_TYPE_LABEL = {
-  workday: 'Workday',
-  weekly_off: 'Weekly off',
-  holiday: 'Holiday',
+  workday: 'Dia útil',
+  weekly_off: 'Folga semanal',
+  holiday: 'Feriado',
 } as const;
 
 /**
@@ -57,14 +57,7 @@ const DAY_TYPE_LABEL = {
  *    11–13 আলাদা করে ধরা, নইলে "11st" হতো।
  */
 function ordinal(day: number): string {
-  const tens = day % 100;
-  if (tens >= 11 && tens <= 13) return `${day}th`;
-
-  const ones = day % 10;
-  if (ones === 1) return `${day}st`;
-  if (ones === 2) return `${day}nd`;
-  if (ones === 3) return `${day}rd`;
-  return `${day}th`;
+  return `dia ${day}`;
 }
 
 export function HeatGrid({
@@ -94,7 +87,7 @@ export function HeatGrid({
                 scope="col"
                 className="sticky left-0 z-10 bg-surface px-3 py-2 text-left font-medium text-ink-3"
               >
-                Staff
+                Colaborador
               </th>
 
               {grid.days.map((date) => (
@@ -115,20 +108,20 @@ export function HeatGrid({
               ))}
 
               <th scope="col" className="px-3 py-2 pl-5 text-right font-medium text-ink-3">
-                Counted
+                Contabilizado
               </th>
               <th
                 scope="col"
-                title="How much should have been done by today"
+                title="Quanto deveria ter sido feito até hoje"
                 className="px-3 py-2 text-right font-medium text-ink-3"
               >
-                Expected
+                Esperado
               </th>
               <th scope="col" className="px-3 py-2 text-right font-medium text-ink-3">
-                Behind / Ahead
+                Atrasado / Adiantado
               </th>
               <th scope="col" className="px-3 py-2 text-right font-medium text-ink-3">
-                Monthly target
+                Meta mensal
               </th>
             </tr>
           </thead>
@@ -161,7 +154,7 @@ export function HeatGrid({
                              "since 5 August" লিখলে ঘাটতির সংখ্যাটাই কেটে যেত।
                         */}
                         {row.partial &&
-                          ` · since the ${ordinal(Number(row.partial.from.slice(8, 10)))}`}
+                          ` · desde o ${ordinal(Number(row.partial.from.slice(8, 10)))}`}
                       </>
                     }
                   />
@@ -207,7 +200,7 @@ export function HeatGrid({
           <tfoot className="border-t border-line bg-paper font-medium">
             <tr>
               <td className="sticky left-0 z-10 border-r border-line bg-paper px-3 py-2 text-[12px] text-ink-2">
-                Everyone
+                Todos
                 {/*
                   ⭐⭐ G111 — যোগফলটা **কাদের নিয়ে**, সেটা যোগফলের পাশেই।
                   ⚠️⚠️ যাঁদের এখনো দেখা হয়নি তাঁদের প্রত্যাশা ০, তাই তাঁদের
@@ -218,7 +211,9 @@ export function HeatGrid({
                 */}
                 {grid.totals.notObserved > 0 && (
                   <div className="mt-0.5 text-[11px] font-normal text-ink-3">
-                    {grid.totals.notObserved} not observed yet
+                    {grid.totals.notObserved === 1
+                      ? '1 ainda não observado'
+                      : `${grid.totals.notObserved} ainda não observados`}
                   </div>
                 )}
               </td>
@@ -349,30 +344,30 @@ function Cell({
 function cellLabel(cell: DayCell, fullName: string): string {
   const when = `${fullName} · ${formatDate(cell.date)} (${weekdayOf(cell.date)})`;
 
-  if (cell.kind === 'future') return `${when} · day has not arrived yet`;
-  if (cell.kind === 'outside') return `${when} · outside their time here`;
+  if (cell.kind === 'future') return `${when} · o dia ainda não chegou`;
+  if (cell.kind === 'outside') return `${when} · fora do período na empresa`;
   /**
    * ⚠️ কথাটা "০ ঘণ্টা" নয়, **"গোনা হচ্ছিল না"** — ⭐ ফোনে হোভার নেই, তাই
    * এই লেখাটাই অনেকের জন্য একমাত্র ব্যাখ্যা, আর ভুল পড়াটা এখানেই ঘটে।
    */
   if (cell.kind === 'untracked')
-    return `${when} · not being tracked yet — this day is not counted against them`;
+    return `${when} · ainda não monitorado — este dia não conta contra a pessoa`;
 
   /**
    * ⚠️⚠️ ফোনে হোভার নেই, তাই ছুটির কারণটা লেখাতেও থাকতে হয় — নইলে
    *    ঘরের চেহারা বদলেও প্রশ্নটা থেকেই যেত: *"এই দিনটা আলাদা কেন"*।
    */
   const type = cell.onLeave
-    ? 'on approved leave'
+    ? 'de folga aprovada'
     : cell.dayType
       ? DAY_TYPE_LABEL[cell.dayType]
       : '';
   const target =
     cell.targetHours > 0
-      ? `target ${formatHoursAsDuration(cell.targetHours)}`
-      : 'no target';
+      ? `meta ${formatHoursAsDuration(cell.targetHours)}`
+      : 'sem meta';
 
-  return `${when} · ${type} · counted ${formatHoursAsDuration(cell.creditedHours)} · ${target}`;
+  return `${when} · ${type} · contabilizado ${formatHoursAsDuration(cell.creditedHours)} · ${target}`;
 }
 
 // ── বেছে নেওয়া ঘরের পুরো হিসাব (ফোনে এটাই একমাত্র উপায়) ────────────────────
@@ -389,7 +384,7 @@ function CellDetail({
   if (!row || !cell) {
     return (
       <p className="border-t border-line px-4 py-2.5 text-xs text-ink-3">
-        Tap any cell — that day's full breakdown appears here.
+        Toque em qualquer célula — o detalhamento completo daquele dia aparece aqui.
       </p>
     );
   }
@@ -402,10 +397,10 @@ function CellDetail({
       </span>
 
       {cell.kind === 'future' && (
-        <span className="text-ink-3">This day has not arrived yet</span>
+        <span className="text-ink-3">Este dia ainda não chegou</span>
       )}
       {cell.kind === 'outside' && (
-        <span className="text-ink-3">They were not with the office that day</span>
+        <span className="text-ink-3">A pessoa não estava na empresa nesse dia</span>
       )}
 
       {cell.kind === 'day' && (
@@ -413,10 +408,10 @@ function CellDetail({
           <span className="text-ink-3">
             {cell.dayType ? DAY_TYPE_LABEL[cell.dayType] : ''}
           </span>
-          <Field label="Worked" value={<Hours hours={cell.workedHours} />} />
+          <Field label="Trabalhado" value={<Hours hours={cell.workedHours} />} />
           {cell.adjustmentHours !== 0 && (
             <Field
-              label="Owner adjustment"
+              label="Ajuste do administrador"
               value={
                 <span className="num">
                   {cell.adjustmentHours > 0 ? '+' : '−'}
@@ -426,16 +421,16 @@ function CellDetail({
             />
           )}
           <Field
-            label="Counted"
+            label="Contabilizado"
             value={<Hours hours={cell.creditedHours} className="font-semibold" />}
           />
           <Field
-            label="Target"
+            label="Meta"
             value={
               cell.targetHours > 0 ? (
                 <Hours hours={cell.targetHours} tone="muted" />
               ) : (
-                <span className="text-ink-3">None</span>
+                <span className="text-ink-3">Nenhuma</span>
               )
             }
           />
@@ -481,15 +476,15 @@ function Pace({
     return (
       <span
         className="text-ink-3"
-        title="No finished workday has been seen for them yet, so there is nothing to be on track with"
+        title="Ainda não há nenhum dia útil concluído registrado para esta pessoa, então não há com o que comparar"
       >
-        Not observed yet
+        Ainda não observado
       </span>
     );
   }
 
   if (Math.abs(hours) <= PACE_EPSILON) {
-    return <span className="num text-ink-3">On track</span>;
+    return <span className="num text-ink-3">Em dia</span>;
   }
 
   const behind = hours < 0;
@@ -498,7 +493,7 @@ function Pace({
   // ⚠️ সরু কলামে `−`/`+` চিহ্নটা অনেকের চোখেই পড়ে না, তাই ওখানে কথায় লেখা
   return (
     <span className={`num ${behind ? 'font-semibold text-brand-ink' : 'text-ink'}`}>
-      {compact ? `${behind ? 'Behind' : 'Ahead'} ${amount}` : `${behind ? '−' : '+'}${amount}`}
+      {compact ? `${behind ? 'Atrasado' : 'Adiantado'} ${amount}` : `${behind ? '−' : '+'}${amount}`}
     </span>
   );
 }
@@ -508,7 +503,7 @@ function MonthTarget({ row }: { row: EmployeeGridRow }) {
     return (
       <span
         className="num text-ink-3"
-        title="This person's target for these dates cannot be worked out yet"
+        title="Ainda não é possível calcular a meta desta pessoa para estas datas"
       >
         —
       </span>
@@ -529,9 +524,9 @@ function MonthTarget({ row }: { row: EmployeeGridRow }) {
     return (
       <span
         className="num text-ink-3"
-        title="No office days for this person in these dates — on leave throughout, or joined at the very end"
+        title="Nenhum dia de expediente para esta pessoa nestas datas — de folga o período todo, ou entrou bem no fim"
       >
-        No target
+        Sem meta
       </span>
     );
   }
@@ -542,13 +537,13 @@ function MonthTarget({ row }: { row: EmployeeGridRow }) {
         value={row.creditedHours}
         max={row.targetHoursInRange}
         className="w-14"
-        ariaLabel="This month"
+        ariaLabel="Este mês"
       />
       <span
         className="num text-ink-3"
         title={
           row.monthTargetEstimated
-            ? 'The month is not over — the target drops if a new holiday is declared on a remaining day'
+            ? 'O mês ainda não acabou — a meta diminui se um novo feriado for decretado em um dos dias restantes'
             : undefined
         }
       >
@@ -570,24 +565,24 @@ function Legend() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-3 text-[11px] text-ink-3">
       <span className="flex items-center gap-1.5">
-        Less
+        Menos
         {RAMP.map((tone) => (
           <i key={tone} className={`size-3 rounded-[3px] ${tone}`} />
         ))}
-        Day's target met
+        Meta do dia atingida
       </span>
 
       <span className="flex items-center gap-1.5">
         <i className="size-3 rounded-[3px] bg-brand-bg ring-1 ring-brand/25 ring-inset" />
-        Workday, <span className="num">0</span> hours
+        Dia útil, <span className="num">0</span> horas
       </span>
       <span className="flex items-center gap-1.5">
         <i className="size-3 rounded-[3px] border border-line" style={OFF_PATTERN} />
-        Weekly off / holiday
+        Folga semanal / feriado
       </span>
       <span className="flex items-center gap-1.5">
         <i className="size-3 rounded-[3px] bg-ink/45 ring-1 ring-brand ring-inset" />
-        Worked on a day off
+        Trabalhou na folga
       </span>
       {/*
         ⭐ G110 — legend-এ সারিটা না থাকলে ঘরের চেহারাটা একটা ধাঁধা হয়ে
@@ -595,15 +590,15 @@ function Legend() {
       */}
       <span className="flex items-center gap-1.5">
         <i className="size-3 rounded-[3px] border border-dotted border-line" />
-        Not tracked yet
+        Ainda não monitorado
       </span>
       <span className="flex items-center gap-1.5">
         <i className="size-3 rounded-[3px] border border-dashed border-line" />
-        Not here yet
+        Dia que ainda não chegou
       </span>
       <span className="flex items-center gap-1.5">
         <i className="size-3 rounded-[3px] border border-dotted border-line/60 opacity-50" />
-        Outside their time here
+        Fora do período na empresa
       </span>
     </div>
   );

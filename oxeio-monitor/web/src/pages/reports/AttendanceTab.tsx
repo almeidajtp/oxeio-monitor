@@ -42,13 +42,13 @@ export function AttendanceTab({
     [from, to, employeeId],
   );
 
-  if (loading && !data) return <Loading label="Loading attendance…" />;
+  if (loading && !data) return <Loading label="Carregando frequência…" />;
   if (error) return <ErrorBox error={error} retry={reload} />;
   if (!data || data.rows.length === 0) {
     return (
       <Empty
-        title="No rows in this range"
-        hint="Staff may have joined or left outside these dates, or the agent has not sent anything yet. Try other dates."
+        title="Nenhuma linha neste período"
+        hint="Os colaboradores podem ter entrado ou saído fora dessas datas, ou o agente ainda não enviou nada. Tente outras datas."
       />
     );
   }
@@ -59,7 +59,7 @@ export function AttendanceTab({
   const columns: Column<AttendanceRow>[] = [
     {
       key: 'person',
-      header: 'Staff',
+      header: 'Colaborador',
       render: (row) => (
         <PersonCell
           fullName={row.fullName}
@@ -70,7 +70,7 @@ export function AttendanceTab({
     },
     {
       key: 'date',
-      header: 'Date',
+      header: 'Data',
       render: (row) => (
         <span className="whitespace-nowrap">
           <span className="num">{formatDateShort(row.date)}</span>
@@ -82,7 +82,7 @@ export function AttendanceTab({
     },
     {
       key: 'dayType',
-      header: 'Day',
+      header: 'Dia',
       render: (row) => (
         <Pill muted={row.dayType !== 'workday'}>
           {DAY_TYPE_LABEL[row.dayType]}
@@ -91,7 +91,7 @@ export function AttendanceTab({
     },
     {
       key: 'worked',
-      header: 'Worked',
+      header: 'Trabalhado',
       align: 'right',
       render: (row) => <Hours hours={row.workedHours} />,
     },
@@ -99,20 +99,20 @@ export function AttendanceTab({
       // ⚠️ ধূসর — idle সময় **গোনা হয়নি**। কালোয় দেখালে মনে হতো এটাও
       //    কাজের ঘণ্টার সাথে যোগ হয়েছে।
       key: 'idle',
-      header: 'Idle',
+      header: 'Ocioso',
       align: 'right',
       render: (row) => <Hours hours={row.idleHours} tone="muted" />,
     },
     {
       key: 'adjustment',
-      header: 'Adjustment',
+      header: 'Ajuste',
       align: 'right',
       render: (row) => <SignedHours hours={row.adjustmentHours} />,
     },
     {
       // ⭐ এই কলামটাই আসল — worked + adjustment, টার্গেটের সাথে এটাই মেলে
       key: 'credited',
-      header: 'Counted',
+      header: 'Contabilizado',
       align: 'right',
       render: (row) => (
         <Hours hours={row.creditedHours} className="font-semibold" />
@@ -120,7 +120,7 @@ export function AttendanceTab({
     },
     {
       key: 'target',
-      header: 'Target',
+      header: 'Meta',
       align: 'right',
       render: (row) => <Hours hours={row.targetHours} tone="muted" />,
     },
@@ -155,15 +155,15 @@ export function AttendanceTab({
   return (
     <>
       <StatRow>
-        <Stat label="Staff" value={formatCount(totals.employees)} />
-        <Stat label="Rows" value={formatCount(totals.rows)} />
-        <Stat label="Days with work" value={formatCount(totals.daysWithWork)} />
+        <Stat label="Colaboradores" value={formatCount(totals.employees)} />
+        <Stat label="Linhas" value={formatCount(totals.rows)} />
+        <Stat label="Dias com trabalho" value={formatCount(totals.daysWithWork)} />
         <Stat
-          label="Total worked"
+          label="Total trabalhado"
           value={<Hours hours={totals.workedHours} />}
         />
         <Stat
-          label="Total counted"
+          label="Total contabilizado"
           value={<Hours hours={totals.creditedHours} />}
         />
         {/*
@@ -174,14 +174,14 @@ export function AttendanceTab({
           `meta.expectedHours` থেকে, আর সেটা Monthly পাতা দেখায়।
         */}
         <Stat
-          label="Total target · days listed"
+          label="Meta total · dias listados"
           value={<Hours hours={totals.targetHours} />}
           tone="muted"
         />
       </StatRow>
 
       <div className="mt-4">
-        <Card title="Day by Day" padded={false}>
+        <Card title="Dia a dia" padded={false}>
           <Table
             columns={columns}
             rows={shown}

@@ -43,15 +43,16 @@ async function seedWorkPolicy(): Promise<number> {
     update: {},
     create: {
       id: 1,
-      name: 'Standard',
-      monthlyTargetHours: 208,
-      expectedWorkdays: 26,
-      weeklyOffDay: 5, // ISO: শুক্রবার। ⚠️ ব্লক নয় — শুক্রবারে কাজ করলেও গোনা হবে
+      // Vociem pilot: Brazilian accounting office — Mon–Fri, 8h/day, Sunday off.
+      name: 'Padrão Vociem',
+      monthlyTargetHours: 176,
+      expectedWorkdays: 22,
+      weeklyOffDay: 7, // ISO: শুক্রবার। ⚠️ ব্লক নয় — শুক্রবারে কাজ করলেও গোনা হবে
       screenshotFrom: '07:00',
-      screenshotTo: '23:00',
+      screenshotTo: '20:00',
       idleThresholdSec: 60,
       slotMinutes: 5,
-      timezone: 'Asia/Dhaka',
+      timezone: process.env.WORK_TZ?.trim() || 'Asia/Dhaka',
       isActive: true,
     },
   });
@@ -63,6 +64,19 @@ async function seedWorkPolicy(): Promise<number> {
 type Rule = [MatchType, string, string, Productivity, number?];
 
 const RULES: Rule[] = [
+  // Vociem pilot — the four systems being measured
+  [MatchType.process, 'trcomputerpluginwindows.exe', 'Domínio', Productivity.productive],
+  [MatchType.title_regex, 'Dom[ií]nio', 'Domínio', Productivity.productive],
+  [MatchType.domain, 'acessorias.com', 'Acessórias', Productivity.productive],
+  [MatchType.process, 'excel.exe', 'Excel', Productivity.productive],
+  [MatchType.process, 'outlook.exe', 'Outlook', Productivity.productive],
+  [MatchType.process, 'olk.exe', 'Outlook', Productivity.productive],
+  [MatchType.domain, 'outlook.office.com', 'Outlook', Productivity.productive],
+  [MatchType.domain, 'outlook.office365.com', 'Outlook', Productivity.productive],
+  [MatchType.domain, 'outlook.live.com', 'Outlook', Productivity.productive],
+  [MatchType.domain, 'outlook.cloud.microsoft', 'Outlook', Productivity.productive],
+  // agent allowlist masks every other app as "Outros" (no title/URL)
+  [MatchType.process, 'outros', 'Outros', Productivity.neutral],
   // ── development ───────────────────────────────────────────────
   [MatchType.process, 'code.exe', 'Visual Studio Code', Productivity.productive],
   [MatchType.process, 'devenv.exe', 'Visual Studio', Productivity.productive],
@@ -448,6 +462,8 @@ function departmentOf(designation: string): string {
 }
 
 async function seedEmployees(policyId: number): Promise<number> {
+  // SEED_SAMPLE_STAFF=off: no example employees (Vociem pilot registers real staff in Settings)
+  if (process.env.SEED_SAMPLE_STAFF === 'off') return 0;
   /**
    * ⭐⭐ **আসল কর্মী থাকলে নমুনা কর্মী আর বসানো হয় না।**
    *
@@ -532,7 +548,11 @@ async function seedOwner(): Promise<string> {
 async function main(): Promise<void> {
   const policyId = await seedWorkPolicy();
   const rules = await seedAppCategories();
-  const holidays = await seedHolidays();
+  // SEED_HOLIDAYS=off skips the Bangladesh calendar (Vociem pilot adds Brazilian holidays in Settings)
+  const holidays =
+    process.env.SEED_HOLIDAYS === 'off'
+      ? { summary: 'skipped (SEED_HOLIDAYS=off)', standing: [] as string[], notes: [] as string[] }
+      : await seedHolidays();
   const staff = await seedEmployees(policyId);
   const ownerEmail = await seedOwner();
 

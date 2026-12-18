@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { DesignTargetStatus, Prisma, UserRole } from '@prisma/client';
 
-import { localMidnightOf, nextLocalMidnight } from '../agent/util/dhaka-time';
+import { localMidnightOf, nextLocalMidnight, WORK_TZ_ISO_OFFSET } from '../agent/util/dhaka-time';
 import { AuditService } from '../audit/audit.service';
 import type { SessionUser } from '../auth/types';
 import { PrismaService } from '../prisma/prisma.service';
@@ -40,7 +40,7 @@ import {
  * ক্লিক করার পর ৯০টা এলে কেউ আর কোনো সংখ্যাই বিশ্বাস করবে না, আর এই
  * প্রকল্পে ঠিক এভাবেই একই সূত্র দুই জায়গায় লেখা হয়ে বাগ জন্মেছে।
  */
-const dhakaStart = (day: string): Date => new Date(`${day}T00:00:00+06:00`);
+const dhakaStart = (day: string): Date => new Date(`${day}T00:00:00${WORK_TZ_ISO_OFFSET}`);
 const nextDay = (day: string): Date =>
   new Date(dhakaStart(day).getTime() + 86_400_000);
 

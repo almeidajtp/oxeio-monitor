@@ -52,24 +52,25 @@ export function MetaNote({ meta }: { meta: ReportMeta }) {
       <p className="text-[11.5px] text-ink-3">
         <span className="num">{formatDate(meta.from)}</span> —{' '}
         <span className="num">{formatDate(meta.to)}</span> ·{' '}
-        <span className="num">{meta.days}</span> days · generated{' '}
+        <span className="num">{meta.days}</span>{' '}
+        {meta.days === 1 ? 'dia' : 'dias'} · gerado em{' '}
         <span className="num">{formatDateTime(meta.generatedAt)}</span>
       </p>
 
       {meta.clampedToToday && (
         <Caveat>
-          Data was requested up to{' '}
-          <b className="num">{formatDate(meta.requestedTo)}</b>, but future days
-          have none — so this shows up to{' '}
-          <b className="num">{formatDate(meta.to)}</b>. The targets for the
-          remaining days are not added in here.
+          Os dados foram pedidos até{' '}
+          <b className="num">{formatDate(meta.requestedTo)}</b>, mas dias futuros
+          ainda não têm dados — por isso o relatório vai até{' '}
+          <b className="num">{formatDate(meta.to)}</b>. As metas dos dias
+          restantes não entram aqui.
         </Caveat>
       )}
 
       {meta.excludedEmployees.length > 0 && (
         <Caveat>
-          These <span className="num">{meta.excludedEmployees.length}</span>{' '}
-          could not be included (inactive, with no last working day on file):{' '}
+          Estes <span className="num">{meta.excludedEmployees.length}</span>{' '}
+          colaboradores não puderam ser incluídos (inativos, sem último dia de trabalho registrado):{' '}
           {meta.excludedEmployees.join(', ')}
         </Caveat>
       )}
@@ -88,9 +89,9 @@ export function MetaNote({ meta }: { meta: ReportMeta }) {
       {meta.approximateHolidayDates.length > 0 && (
         <Caveat>
           <span className="num">{meta.approximateHolidayDates.length}</span>{' '}
-          holiday date
-          {meta.approximateHolidayDates.length > 1 ? 's' : ''} in this range{' '}
-          {meta.approximateHolidayDates.length > 1 ? 'are' : 'is'} not final yet
+          {meta.approximateHolidayDates.length > 1
+            ? 'datas de feriado neste período ainda não são definitivas'
+            : 'data de feriado neste período ainda não é definitiva'}{' '}
           (
           {meta.approximateHolidayDates.map((d, i) => (
             <span key={d}>
@@ -98,9 +99,9 @@ export function MetaNote({ meta }: { meta: ReportMeta }) {
               <b className="num">{formatDate(d)}</b>
             </span>
           ))}
-          ). Lunar dates move after the moon is sighted — if one moves, the
-          working days for that month change, and so do the target hours and the
-          payroll day fraction.
+          ). Datas lunares podem mudar após a observação da lua — se uma mudar, os
+          dias úteis daquele mês mudam, assim como as horas da meta e a fração de
+          dias da folha de pagamento.
         </Caveat>
       )}
     </div>
@@ -156,16 +157,16 @@ export function SignedHours({ hours }: { hours: number }) {
 }
 
 export const DAY_TYPE_LABEL: Record<DayType, string> = {
-  workday: 'Workday',
-  weekly_off: 'Weekly off',
-  holiday: 'Holiday',
+  workday: 'Dia útil',
+  weekly_off: 'Folga semanal',
+  holiday: 'Feriado',
 };
 
 export const CATEGORY_LABEL: Record<UsageCategory, string> = {
-  productive: 'Productive',
-  neutral: 'Neutral',
-  unproductive: 'Unproductive',
-  uncategorized: 'Uncategorized',
+  productive: 'Produtivo',
+  neutral: 'Neutro',
+  unproductive: 'Improdutivo',
+  uncategorized: 'Sem categoria',
 };
 
 /**
@@ -179,9 +180,9 @@ export const MAX_SHOWN_ROWS = 500;
 export function TrimmedNote({ total }: { total: number }) {
   return (
     <p className="border-t border-line px-4 py-2.5 text-[11.5px] text-ink-3">
-      Showing the first <span className="num">{MAX_SHOWN_ROWS}</span> of{' '}
-      <span className="num">{total}</span> rows — the full list is in the Excel
-      file.
+      Mostrando as primeiras <span className="num">{MAX_SHOWN_ROWS}</span> de{' '}
+      <span className="num">{total}</span> linhas — a lista completa está no
+      arquivo Excel.
     </p>
   );
 }

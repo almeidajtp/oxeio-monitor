@@ -46,38 +46,38 @@ import { StaffTab } from './StaffTab';
  *    কেউ ভুলে গিয়ে ভাবত সেটাই ঠিক আছে।
  */
 const TABS = [
-  { id: 'staff', label: 'Staff', manager: true },
-  { id: 'categories', label: 'Categories', manager: true },
+  { id: 'staff', label: 'Equipe', manager: true },
+  { id: 'categories', label: 'Categorias', manager: true },
   // ⚠️ ম্যানেজার এখানে **শুধু ছুটি** পান (work policy owner-only), তাই
   //    তাঁর জন্য নামটাও আলাদা — নইলে তিনি এমন কিছু খুঁজতেন যা পর্দায় নেই।
   {
     id: 'policies',
-    label: 'Policies & holidays',
-    managerLabel: 'Holidays',
+    label: 'Políticas e feriados',
+    managerLabel: 'Feriados',
     manager: true,
   },
   // ⭐ Policies-এর ঠিক পরে: ছুটির তালিকা মাসের সংখ্যা **বদলায়**, আর এই
   //    ট্যাবটা সেগুলো **থামায়** — একই প্রশ্নের দুই দিক, তাই পাশাপাশি।
   // ⚠️ Leave ও Months owner-এর: দুটোই সরাসরি টাকার হিসাব নাড়ায়।
-  { id: 'leave', label: 'Leave', manager: false },
+  { id: 'leave', label: 'Folgas', manager: false },
   // ⚠️⚠️ **Deposits এখানে আর নেই** — সাইডবারের নিজের পাতায় (`/deposits`),
   //    মালিকের অনুরোধে। সেটিংসে যা থাকে তা একবার বসিয়ে ভুলে যাওয়ার
   //    জিনিস; জামানতের হিসাবে ঢুকতে হয় বারবার।
   //    ⚠️ এখানে **ফিরিয়ে আনবেন না** — দুই জায়গায় একই পর্দা থাকলে মালিককে
   //    মনে রাখতে হতো কোনটায় গিয়েছিলেন, আর Devices ট্যাবটা ঠিক এই কারণেই
   //    তুলে দিতে হয়েছিল (G89)।
-  { id: 'months', label: 'Months', manager: false },
+  { id: 'months', label: 'Meses', manager: false },
   // ⚠️ audit-এর **আগে**: এটা রোজকার কাজের ট্যাব নয়, কিন্তু audit log
   //    সবার শেষে থাকাটা প্রতিষ্ঠিত (বছরে দু-একবার খোলা হয়)
   // ⭐ G08 — টেলিগ্রামের টোকেন ও চ্যাট আইডি। owner-only, কারণ ওই চ্যাটে
   //    কর্মীর নাম ও ঘণ্টা যায়; কে সেটা পাবে তা ম্যানেজারের সিদ্ধান্ত নয়।
-  { id: 'notifications', label: 'Notifications', manager: false },
+  { id: 'notifications', label: 'Notificações', manager: false },
   // ⭐ R5 — অফসাইট ব্যাকআপের কী। owner-only: এটা পরিকাঠামোর ক্রেডেনশিয়াল,
   //    আর ব্যাকআপে গোটা প্রতিষ্ঠানের ঘণ্টা, বেতন ও স্ক্রিনশট আছে।
   { id: 'backup', label: 'Backup', manager: false },
-  { id: 'agent', label: 'Agent updates', manager: false },
+  { id: 'agent', label: 'Atualizações do agente', manager: false },
   // ⚠️ audit log-এ কে কার স্ক্রিনশট দেখেছে সেটাও থাকে — owner-এরই
-  { id: 'audit', label: 'Audit log', manager: false },
+  { id: 'audit', label: 'Log de auditoria', manager: false },
 ] as const;
 
 type TabKey = (typeof TABS)[number]['id'];
@@ -91,15 +91,15 @@ const SUBTITLE: Record<TabKey, string> = {
   // ⭐ ওই পর্দার একমাত্র সত্যিকারের দরকারি কাজটা — বন্ধ এজেন্ট ফেরানো —
   //    এখন Staff সারিতেই, "Turn agent on" হিসেবে। আর লুকিয়ে ফেলা নয়,
   //    **মানুষ ধরে সাজানো**: মালিক ডিভাইস নম্বর নিয়ে ভাবেন না।
-  staff: 'Add, edit and deactivate people — nothing is ever deleted',
-  categories: 'Which apps and sites fall into which category',
-  policies: 'Monthly target, screenshot window and days off',
-  leave: 'Agreed days off — the hours target drops, the salary does not',
-  months: 'Freeze a finished month so its hours and pay stop moving',
-  notifications: 'Where the weekly summary and alerts are sent',
-  backup: 'A second copy of the nightly backup, kept off this server',
-  agent: 'Which build each PC is offered — and how widely',
-  audit: 'Who looked at what, and who changed what',
+  staff: 'Adicione, edite e desative pessoas — nada é excluído',
+  categories: 'Quais apps e sites entram em cada categoria',
+  policies: 'Meta mensal, janela de capturas de tela e folgas',
+  leave: 'Folgas combinadas — a meta de horas diminui, o salário não',
+  months: 'Feche um mês encerrado para que horas e pagamento não mudem mais',
+  notifications: 'Para onde vão o resumo semanal e os alertas',
+  backup: 'Uma segunda cópia do backup noturno, guardada fora deste servidor',
+  agent: 'Qual versão é oferecida a cada PC — e para quantos',
+  audit: 'Quem viu o quê e quem alterou o quê',
 };
 
 function isTabKey(value: string | null): value is TabKey {
@@ -128,14 +128,14 @@ export function SettingsPage() {
 
   if (user?.role !== 'owner' && user?.role !== 'manager') {
     return (
-      <Page title="Settings">
+      <Page title="Configurações">
         {/*
           ⚠️ `<ErrorBox>` নিজেই ৪০৩ চেনে আর "আবার চেষ্টা করুন" বোতামটা
              লুকিয়ে দেয় — বারবার চাপলেও অনুমতি আসবে না, শুধু বিভ্রান্তি
              বাড়ত। তাই আলাদা বার্তা না লিখে সেই একই বাক্সটাই দেখানো হয়,
              যাতে পুরো পণ্যে ৪০৩-এর চেহারা এক থাকে।
         */}
-        <ErrorBox error={new ApiError(403, "You don't have access")} />
+        <ErrorBox error={new ApiError(403, "Você não tem acesso")} />
       </Page>
     );
   }
@@ -143,16 +143,16 @@ export function SettingsPage() {
   /** ⚠️ ম্যানেজারের policies ট্যাবে work policy নেই, তাই লেখাটাও আলাদা */
   const subtitle =
     !isOwner && active === 'policies'
-      ? 'Days off — the hours target moves with them'
+      ? 'Folgas e feriados — a meta de horas se ajusta a eles'
       : SUBTITLE[active];
 
   return (
-    <Page title="Settings" subtitle={subtitle}>
+    <Page title="Configurações" subtitle={subtitle}>
       <div className="mb-4">
         <Tabs
           items={tabs}
           active={active}
-          label="Settings sections"
+          label="Seções de configurações"
           // `replace` — ট্যাব বদলানো ব্রাউজারের ইতিহাসে জমা হলে
           // "back" চেপে বেরোতে গিয়ে পাঁচবার ট্যাব ফিরত
           onChange={(key) => setParams({ tab: key }, { replace: true })}

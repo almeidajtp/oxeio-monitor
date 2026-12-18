@@ -23,9 +23,9 @@ import { homePathFor } from '../api/auth';
  * নতুন রোল এলে দুটো আলাদা দিকে গড়াত।
  */
 const HOME_WORD: Record<string, string> = {
-  '/': 'Back to Live Board',
-  '/targets/all': 'Back to the Design Pool',
-  '/me': 'My data',
+  '/': 'Voltar ao Painel ao vivo',
+  '/targets/all': 'Voltar ao banco de designs',
+  '/me': 'Meus dados',
 };
 
 export function NotFoundPage() {
@@ -38,16 +38,16 @@ export function NotFoundPage() {
   const home = homePathFor(user?.role);
 
   return (
-    <Page title="Not found">
+    <Page title="Não encontrado">
       <Empty
-        title="There's nothing at this address"
-        hint="The link may be old, or the address has a typo."
+        title="Não há nada neste endereço"
+        hint="O link pode estar desatualizado ou o endereço tem um erro de digitação."
         action={
           <Link
             to={home}
             className="rounded-md border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-ink-2 transition hover:border-brand hover:text-ink focus:outline-none focus:ring-2 focus:ring-brand/30"
           >
-            {HOME_WORD[home] ?? 'Back'}
+            {HOME_WORD[home] ?? 'Voltar'}
           </Link>
         }
       />

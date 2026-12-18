@@ -49,8 +49,8 @@ export function HourlyChart({
   return (
     <section>
       <SectionHead
-        title="Work by hour"
-        hint="Counted time only · 24 hours on the Dhaka clock"
+        title="Trabalho por hora"
+        hint="Só tempo contabilizado · 24 horas no horário de Brasília"
       />
 
       {loading && !data ? (
@@ -59,8 +59,8 @@ export function HourlyChart({
         <ErrorBox error={error} retry={reload} />
       ) : !data || data.buckets.length === 0 || data.totalActiveSec === 0 ? (
         <Empty
-          title="No counted work on this day"
-          hint="Idle and locked time never reaches this chart. Grey bands in the timeline above mean the PC was on, but the work wasn't counted."
+          title="Nenhum trabalho contabilizado neste dia"
+          hint="Tempo ocioso e de tela bloqueada nunca entra neste gráfico. Faixas cinza na linha do tempo acima indicam que o computador estava ligado, mas o trabalho não foi contabilizado."
         />
       ) : (
         <Body data={data} />
@@ -114,11 +114,11 @@ function Body({ data }: { data: HourlyData }) {
             </span>
           ) : (
             <>
-              Counted{' '}
+              Contabilizado{' '}
               <span className="num font-semibold text-ink">
                 {formatDuration(data.totalActiveSec)}
               </span>{' '}
-              in total
+              no total
             </>
           )}
         </p>
@@ -129,7 +129,7 @@ function Body({ data }: { data: HourlyData }) {
             viewBox={`0 0 ${W} ${H}`}
             className="block w-full min-w-[620px]"
             role="img"
-            aria-label={`Work by hour — ${formatDuration(data.totalActiveSec)} in total`}
+            aria-label={`Trabalho por hora — ${formatDuration(data.totalActiveSec)} no total`}
             // ⚠️ মাউস চার্ট ছাড়লে readout ডিফল্টে ফেরে। ফোনে এই ইভেন্টটা
             //    আসে না, তাই সেখানে শেষ ট্যাপ করা ঘণ্টাটাই দেখা যেতে থাকে —
             //    সেটাই কাম্য, নইলে আঙুল তোলামাত্র সংখ্যাটা মিলিয়ে যেত।
@@ -219,9 +219,9 @@ function Body({ data }: { data: HourlyData }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-4 py-2.5 text-[11.5px] text-ink-3">
-          <span>Numbers below = hour of the Dhaka day (0–23)</span>
+          <span>Números abaixo = hora do dia no horário de Brasília (0–23)</span>
           <span>
-            Counted work this day{' '}
+            Trabalho contabilizado no dia{' '}
             <Duration seconds={data.totalActiveSec} className="text-ink-2" />
           </span>
         </div>
@@ -229,8 +229,8 @@ function Body({ data }: { data: HourlyData }) {
 
       {overFull && (
         <Caveat>
-          Some hours hold <b>more than 60 minutes</b> — one person had two PCs
-          running then, and that time is counted twice.
+          Algumas horas têm <b>mais de 60 minutos</b> — a pessoa estava com dois
+          computadores ligados, e esse tempo foi contabilizado duas vezes.
         </Caveat>
       )}
     </>
