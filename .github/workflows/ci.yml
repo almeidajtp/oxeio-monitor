@@ -178,11 +178,12 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Install WiX
-        run: dotnet tool install --global wix
+        # WiX 7 requires accepting the paid OSMF EULA; 5.x builds this Package.wxs as-is.
+        run: dotnet tool install --global wix --version 5.0.2
 
       - name: Build MSI
         shell: pwsh
-        run: ./installer/build.ps1
+        run: ./installer/build.ps1 -ServerUrl "https://produtividade-vociem.69.62.99.152.sslip.io"
 
       - uses: actions/upload-artifact@v4
         with:

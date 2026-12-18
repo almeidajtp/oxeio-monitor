@@ -41,7 +41,8 @@ WORKDIR /app
 # (`BACKUP_DOCKER_CONTAINER`) — নেওয়া হয়নি: ওটা কার্যত হোস্টে root-সমান
 # ক্ষমতা, আর এখানে দরকার কেবল একটা ক্লায়েন্ট বাইনারি (~২ MB) যা
 # নেটওয়ার্ক দিয়েই ডাম্প নিতে পারে।
-RUN apk add --no-cache tzdata dumb-init postgresql16-client
+# postgresql16-client left Alpine main; pg_dump 17 dumps a PG16 server fine.
+RUN apk add --no-cache tzdata dumb-init postgresql17-client
 
 COPY package*.json ./
 COPY prisma ./prisma
