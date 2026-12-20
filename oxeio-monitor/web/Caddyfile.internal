@@ -1,0 +1,44 @@
+# Vociem: oxeio as a hidden backend.
+#
+# Public:   /api/v1/agent/*  (the Windows agents) and /api/v1/health.
+# Internal: everything else (dashboard + read API) only with the
+#           X-Internal-Key header — sent server-side by the vociem app.
+# Anything else gets a bare 404, so the host does not reveal what runs here.
+#
+# INTERNAL_KEY must be set (docker-compose.coolify.yml refuses to start without it).
+{
+	order rate_limit before reverse_proxy
+}
+
+{$CADDY_SITE::8080} {
+	encode gzip
+
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		-Server
+	}
+
+	@agent path /api/v1/agent/* /api/v1/health
+	handle @agent {
+		reverse_proxy api:3000
+	}
+
+	@internal header X-Internal-Key {$INTERNAL_KEY}
+	handle @internal {
+		handle /api/* {
+			reverse_proxy api:3000
+		}
+		handle {
+			root * /srv
+			try_files {path} /index.html
+			file_server
+		}
+	}
+
+	handle {
+		respond 404
+	}
+}

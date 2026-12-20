@@ -72,6 +72,8 @@ RUN apk add --no-cache tzdata
 #    অ্যাপও চলত — শুধু আইকন উধাও, আর PWA **ইনস্টলই করা যেত না** (manifest
 #    ছাড়া ব্রাউজার "Add to Home screen" দেখায় না)। নীরব ব্যর্থতা।
 COPY --from=build /app/dist /srv
-COPY Caddyfile /etc/caddy/Caddyfile
+# Caddyfile.internal = hidden-backend mode (Vociem); default keeps the original dashboard.
+ARG CADDYFILE=Caddyfile
+COPY ${CADDYFILE} /etc/caddy/Caddyfile
 
 EXPOSE 8080
